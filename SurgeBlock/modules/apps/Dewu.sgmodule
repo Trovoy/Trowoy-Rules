@@ -1,0 +1,16 @@
+#!name=去广告·得物
+#!desc=得物：开屏、弹窗、信息流广告。改完需清缓存或重装 App 才能去掉已缓存的开屏图。
+#!category=SurgeBlock
+#!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
+#!date=2026-12-12 23:23:37
+#!requirement=CORE_VERSION>=20
+
+[URL Rewrite]
+# 开屏广告 【Runestoner】分享
+^https?:\/\/app\.dewu\.com\/api\/v1\/app\/advertisement - reject
+
+[Map Local]
+^https?:\/\/cdn\.poizon\.com\/node-common\/.*.jpg data-type=text data=" " status-code=200
+
+[MITM]
+hostname = %APPEND% app.dewu.com, cdn.poizon.com

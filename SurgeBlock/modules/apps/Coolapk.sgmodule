@@ -1,0 +1,18 @@
+#!name=去广告·酷安
+#!desc=酷安：开屏、弹窗、信息流广告。改完需清缓存或重装 App 才能去掉已缓存的开屏图。
+#!category=SurgeBlock
+#!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
+#!date=2026-12-12 23:23:37
+#!requirement=CORE_VERSION>=20
+
+[Script]
+酷安 = type=http-response, pattern=^https?:\/\/api\.coolapk\.com\/v6\/feed\/(detail|replyList)\?, script-path=https://raw.githubusercontent.com/fmz200/wool_scripts/ba0c19e22f5217f010d1e75f15ba74b95970f8ed/Scripts/coolapk.js, requires-body=true, timeout=60
+
+酷安_2 = type=http-response, pattern=^https?:\/\/api\.coolapk\.com\/v6\/main\/(dataList|indexV8|init), script-path=https://raw.githubusercontent.com/fmz200/wool_scripts/ba0c19e22f5217f010d1e75f15ba74b95970f8ed/Scripts/coolapk.js, requires-body=true, timeout=60
+
+酷安_3 = type=http-response, pattern=^https?:\/\/api\.coolapk\.com\/v6\/page\/dataList\?, script-path=https://raw.githubusercontent.com/fmz200/wool_scripts/ba0c19e22f5217f010d1e75f15ba74b95970f8ed/Scripts/coolapk.js, requires-body=true, timeout=60
+
+酷安URL重定向 = type=http-request, pattern=^https:\/\/www\.coolapk\.com\/link.*, script-path=https://raw.githubusercontent.com/VenenoSix24/Ivy-Script/11242e6e52cc8911a114a2c3343ef8e931ed54f4/Loon/script/Coolapk_Redirect.js, timeout=10
+
+[MITM]
+hostname = %APPEND% api.coolapk.com, www.coolapk.com

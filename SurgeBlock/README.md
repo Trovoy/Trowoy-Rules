@@ -1,0 +1,71 @@
+# SurgeBlock
+
+国内常用 App 去开屏、弹窗、信息流广告的 Surge 模块。规则取自 [fmz200/wool_scripts](https://github.com/fmz200/wool_scripts) 的 `blockAds.module`（730 个 App 的大合集），由 `build.mjs` 按 App 拆分，并做了清理。
+
+## 装哪个
+
+| 文件 | 内容 |
+|---|---|
+| `modules/Priority.sgmodule` | 先装这个。虎牙、微博、淘宝、京东、美团、淘宝闪购（饿了么）、高德 |
+| `modules/AdSDK.sgmodule` | 穿山甲、优量汇、快手联盟的广告 SDK。没单独适配的小游戏和工具类 App，开屏多半来自这里 |
+| `modules/apps/*.sgmodule` | 单个 App，用到哪个装哪个。每日赛车（`DailyRacing`）的开屏走自家聚合 SDK，AdSDK 拦不到，要装这个 |
+| `modules/All.sgmodule` | 50 个 App 全装。MITM 主机多，一般不推荐 |
+
+只装用得到的模块。Surge 要解密的主机越少越省电，也越少碰到证书固定导致的断网。
+
+## 和上游比改了什么
+
+- **按 App 拆开。** 上游一个模块要解密 971 个主机，这里装「常用」只解密 21 个。
+- **删掉误伤面大的规则。** 例如知乎块里的 `USER-AGENT,"AVOS*",REJECT`，它会拦掉所有用 LeanCloud SDK 的 App。另外删了按单个 IP 拒绝的规则。
+- **校对 MITM 主机名：**
+  - 补上漏掉的主机。上游美团开屏规则的主机 `wmapi.meituan.com` 没有声明，规则从来没生效过。
+  - 去掉没有规则用到的主机，以及已经被 REJECT 整个拦掉的主机（这些主机解密了也没用）。
+  - 剔除错放的条目，例如电子发烧友的规则被放进了饿了么。
+- **固定第三方脚本的版本。** 上游脚本链接指向各作者仓库的 `main` 分支，作者一改，你手机上运行的代码就跟着变。脚本能读到解密后的流量，包括 Cookie 和 Token，所以这里把每个脚本固定到具体提交（`pins.json`）。更新版本是你主动的决定。
+- **每次生成都出 `report.md`：** 列出删了什么、补了什么、哪些规则找不到主机（需要抓包确认）、用了哪些第三方脚本。
+
+## 安装
+
+1. Surge → 首页 → MITM：生成并信任 CA 证书，打开 MITM。
+2. 把模块放到 iPhone 上：
+   - 把 `modules/` 拷到 iCloud 云盘的 `Surge` 文件夹，然后在 Surge → 模块里勾选。
+   - 或者在 Surge → 模块 →「从 URL 安装模块」，填 raw 链接，例如
+     `https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/SurgeBlock/modules/Priority.sgmodule`
+     以后在模块列表里点「更新」就能拿到新版。
+3. 装好后，有开屏缓存的 App 要清缓存或重装一次。很多 App 在上一次启动时就把下一次的开屏图下载好了。
+
+## 更新规则
+
+```powershell
+node build.mjs --refresh
+```
+
+```powershell
+node build.mjs --refresh --update-pins
+```
+
+第一条拉取上游最新规则，第三方脚本仍沿用 `pins.json` 里固定的版本。第二条连脚本一起更新到各仓库的最新提交，更新前先看看 `report.md` 里脚本有什么变化。
+
+改 App 列表、加规则过滤，都在 `apps.json` 里改。
+
+## 抓包补规则（Surge MCP）
+
+Surge iOS 6.0 / Mac 6.11 起，HTTP API 自带 MCP 接口，Claude Code 可以直接读最近的请求和响应体，用来抓开屏广告接口、验证规则有没有生效。
+
+1. iPhone 上 Surge 配置的 `[General]` 加上（key 自己换一个长随机串）：
+   ```
+   http-api = 你的key@0.0.0.0:6171
+   http-api-mcp = true
+   ```
+   iOS 上 MCP 属于功能订阅的一部分。没订阅时 `/v1/mcp` 会返回 403。
+2. 电脑和 iPhone 连同一个 Wi-Fi，在电脑上：
+   ```powershell
+   claude mcp add --transport http surge http://<iPhone的局域网IP>:6171/v1/mcp --header "X-Key: 你的key"
+   ```
+3. 冷启动一次目标 App（先划掉后台再打开），让 Claude 读最近的请求，找出开屏广告接口，再把规则写进 `apps.json` 和对应模块。
+
+这个 key 能完全控制 Surge（包括运行脚本），只在自家可信的网络里开。
+
+## 许可
+
+规则改编自 [fmz200/wool_scripts](https://github.com/fmz200/wool_scripts)（GPL-3.0），本文件夹同样按 GPL-3.0 发布，见 `LICENSE`。

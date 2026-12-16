@@ -1,0 +1,492 @@
+{
+  "_说明": "id 用作文件名；sources 是上游 fmz200 blockAds.module 里 '# > 名称' 的原文，一个 App 可以对应多个上游块；drop 里的正则命中的行会被丢弃（写原因）",
+  "upstream": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/blockAds.module",
+  "drop": [
+    {
+      "pattern": "^USER-AGENT,",
+      "reason": "按 UA 全局拒绝，会误伤同 SDK 的其他 App（如 AVOS* 是 LeanCloud SDK）"
+    },
+    {
+      "pattern": "^IP-CIDR6?,",
+      "reason": "按 IP 拒绝，CDN/云服务器 IP 会复用，误伤面不可控"
+    },
+    {
+      "pattern": "elecfans",
+      "reason": "电子发烧友的规则被上游错放进饿了么，与本 App 无关"
+    }
+  ],
+  "groups": [
+    {
+      "id": "Social",
+      "name": "社交资讯",
+      "apps": [
+        {
+          "id": "Weibo",
+          "name": "微博",
+          "sources": [
+            "微博去广告&净化",
+            "Weico(微博客户端)"
+          ]
+        },
+        {
+          "id": "Xiaohongshu",
+          "name": "小红书",
+          "sources": [
+            "小红书"
+          ]
+        },
+        {
+          "id": "Zhihu",
+          "name": "知乎",
+          "sources": [
+            "知乎"
+          ]
+        },
+        {
+          "id": "Douban",
+          "name": "豆瓣",
+          "sources": [
+            "豆瓣"
+          ]
+        },
+        {
+          "id": "Coolapk",
+          "name": "酷安",
+          "sources": [
+            "酷安"
+          ]
+        },
+        {
+          "id": "Tieba",
+          "name": "百度贴吧",
+          "sources": [
+            "百度贴吧"
+          ]
+        },
+        {
+          "id": "Toutiao",
+          "name": "今日头条",
+          "sources": [
+            "今日头条"
+          ]
+        },
+        {
+          "id": "WeChat",
+          "name": "微信公众号",
+          "sources": [
+            "微信公众号"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Video",
+      "name": "影音",
+      "apps": [
+        {
+          "id": "Huya",
+          "name": "虎牙直播",
+          "sources": [
+            "虎牙直播"
+          ]
+        },
+        {
+          "id": "Bilibili",
+          "name": "哔哩哔哩",
+          "sources": [
+            "哔哩哔哩"
+          ]
+        },
+        {
+          "id": "iQIYI",
+          "name": "爱奇艺",
+          "sources": [
+            "爱奇艺"
+          ]
+        },
+        {
+          "id": "Youku",
+          "name": "优酷",
+          "sources": [
+            "优酷"
+          ]
+        },
+        {
+          "id": "MangoTV",
+          "name": "芒果TV",
+          "sources": [
+            "芒果TV"
+          ]
+        },
+        {
+          "id": "NeteaseMusic",
+          "name": "网易云音乐",
+          "sources": [
+            "网易云音乐"
+          ]
+        },
+        {
+          "id": "QQMusic",
+          "name": "QQ音乐",
+          "sources": [
+            "QQ音乐"
+          ]
+        },
+        {
+          "id": "KugouMusic",
+          "name": "酷狗音乐",
+          "sources": [
+            "酷狗音乐"
+          ]
+        },
+        {
+          "id": "Ximalaya",
+          "name": "喜马拉雅",
+          "sources": [
+            "喜马拉雅"
+          ]
+        },
+        {
+          "id": "Kuaishou",
+          "name": "快手",
+          "sources": [
+            "快手"
+          ]
+        },
+        {
+          "id": "Douyin",
+          "name": "抖音",
+          "sources": [
+            "抖音"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Shopping",
+      "name": "购物外卖",
+      "apps": [
+        {
+          "id": "Taobao",
+          "name": "淘宝",
+          "sources": [
+            "淘宝"
+          ]
+        },
+        {
+          "id": "Xianyu",
+          "name": "闲鱼",
+          "sources": [
+            "闲鱼"
+          ]
+        },
+        {
+          "id": "JD",
+          "name": "京东",
+          "sources": [
+            "京东"
+          ]
+        },
+        {
+          "id": "Pinduoduo",
+          "name": "拼多多",
+          "sources": [
+            "拼多多"
+          ]
+        },
+        {
+          "id": "Meituan",
+          "name": "美团",
+          "sources": [
+            "美团",
+            "美团 & 美团外卖"
+          ],
+          "hosts": [
+            "wmapi.meituan.com"
+          ],
+          "_hosts_说明": "上游开屏规则 wmapi.meituan.com/api/v7/openscreen 没有声明这个主机，规则不会生效，这里补上"
+        },
+        {
+          "id": "Dianping",
+          "name": "大众点评",
+          "sources": [
+            "大众点评"
+          ]
+        },
+        {
+          "id": "Eleme",
+          "name": "淘宝闪购（饿了么）",
+          "sources": [
+            "饿了么"
+          ],
+          "desc": "淘宝闪购（饿了么）：开屏、弹窗、信息流广告。开屏靠拦阿里长连接逼 App 走 HTTPS 再清空素材列表，必须开着 MITM，否则闪购首页会打不开。已缓存的开屏图要等 App 下次拉素材后才清掉，或重装 App。",
+          "hosts": [
+            "waimai-guide.ele.me"
+          ],
+          "extra": {
+            "Rule": [
+              "# 开屏素材平时走阿里自有长连接（Surge 解不开）。只拦 waimai-guide 上非 HTTP 的连接，App 会退回普通 HTTPS；必须配合 MITM，否则 HTTPS 也会被拦",
+              "AND,((DOMAIN,waimai-guide.ele.me),(NOT,((URL-REGEX,\"^https?:\\/\\/waimai-guide\\.ele\\.me\\/\")))),REJECT",
+              "# 拦 AMDC 调度，不让它下发长连接策略（App 用写死的 IP 直连，所以再按 UA 拦一次）",
+              "DOMAIN,amdc.m.ele.me,REJECT",
+              "AND,((URL-REGEX,\"^http:\\/\\/.+\\/amdc\\/mobileDispatch\"),(USER-AGENT,\"eleme*\")),REJECT"
+            ],
+            "Body Rewrite": [
+              "# 开屏素材预缓存（sceneCode=bootupScreenData）：清空素材列表",
+              "http-response-jq ^https:\\/\\/waimai-guide\\.ele\\.me\\/\\w+\\/mtop\\.alsc\\.eleme\\.bootup\\.screen\\.data\\.get\\/.+bootupScreenData '.data.data.fields.items = []'"
+            ]
+          },
+          "_开屏_待解决": "2026-12-16 抓包结论：开屏素材是提前预缓存在本地的，冷启动时 waimai-guide.ele.me/gw/mtop.alsc.eleme.bootup.screen.data.get（sceneCode=realTimePlayControl）带着缓存的活动去问放不放，服务器回空 fields 时照常放，所以拦这个接口没用。预缓存接口没抓到：mtop 请求大多走阿里自有长连接（AMDC 调度表里的 http2+publickey=acs 0-RTT 通道），Surge 解不开。拦 AMDC（AND,((URL-REGEX,\"^http:\\/\\/.+\\/amdc\\/mobileDispatch\"),(USER-AGENT,\"eleme*\")),REJECT）后 App 仍沿用缓存的长连接，没有退回 HTTPS。",
+          "_开屏_进展": "2026-12-16 下午：用 AND,((DOMAIN,waimai-guide.ele.me),(NOT,((URL-REGEX,\"^https?:\\/\\/waimai-guide\\.ele\\.me\\/\")))),REJECT 只拦长连接（非 HTTP 的 TCP），App 会退回普通 HTTPS，首页正常（前提：waimai-guide.ele.me 必须在 MITM 里，否则 HTTPS 也被拦、首页打不开）。这样抓到预缓存接口：同一个 bootup.screen.data.get，sceneCode=bootupScreenData（x-page-name: SplashMaterialRequestControl），响应 .data.data.fields.items 是 20 条开屏素材（图在 cube.elemecdn.com）。候选改写：http-response-jq ^https:\\/\\/waimai-guide\\.ele\\.me\\/\\w+\\/mtop\\.alsc\\.eleme\\.bootup\\.screen\\.data\\.get\\/.+bootupScreenData '.data.data.fields.items = []'。改写已确认生效，测试时也没出开屏，但当时服务器自己已回空 items（频控），本地缓存里仍有活动 39781615，所以不算验证通过。下次等服务器重新下发素材时再测：清空 items 后旧缓存会不会被清掉。"
+        },
+        {
+          "id": "SMZDM",
+          "name": "什么值得买",
+          "sources": [
+            "什么值得买"
+          ]
+        },
+        {
+          "id": "Dewu",
+          "name": "得物",
+          "sources": [
+            "得物"
+          ]
+        },
+        {
+          "id": "Vipshop",
+          "name": "唯品会",
+          "sources": [
+            "唯品会"
+          ]
+        },
+        {
+          "id": "Hema",
+          "name": "盒马",
+          "sources": [
+            "盒马"
+          ]
+        },
+        {
+          "id": "Dingdong",
+          "name": "叮咚买菜",
+          "sources": [
+            "叮咚买菜"
+          ]
+        },
+        {
+          "id": "Cainiao",
+          "name": "菜鸟裹裹",
+          "sources": [
+            "菜鸟裹裹"
+          ]
+        },
+        {
+          "id": "SFExpress",
+          "name": "顺丰快递",
+          "sources": [
+            "顺丰快递"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Travel",
+      "name": "出行地图",
+      "apps": [
+        {
+          "id": "Amap",
+          "name": "高德地图",
+          "sources": [
+            "高德地图"
+          ],
+          "desc": "高德地图：开屏、弹窗、信息流广告；「我的」页去掉入口区、活动卡、达人任务、猜你喜欢、好友动态；首页常去地点下面的打车、天气、顺路车主、榜单、信息流卡片。「我的」页的数据平时走阿里私有长连接，装上模块后要重装一次高德才会改走 HTTPS，改写才生效。",
+          "extra": {
+            "Rule": [
+              "# 拦高德的 AMDC 调度（Host amdc.m.taobao.com，直连写死的 IP），拿不到长连接地址就全走 HTTPS。已经缓存过调度结果的要重装一次 App",
+              "AND,((URL-REGEX,\"^http:\\/\\/.+\\/amdc\\/mobileDispatch\"),(USER-AGENT,\"AMapiPhone*\")),REJECT"
+            ],
+            "Body Rewrite": [
+              "# 「我的」页：去掉入口区（订单、收藏、借钱等）、活动卡、达人任务、猜你喜欢、好友动态",
+              "http-response-jq ^https:\\/\\/m5\\.amap\\.com\\/ws\\/shield\\/dsp\\/profile\\/index\\/nodefaasv3 '.data.cardList |= map(select((.dataType // \"\") | test(\"^(PopularActivitiesCard|MineMemberRecommendTaskCard|ContentCenterFeedCard|MineRowSlideCard|MineNewBEntranceCard)\") | not))'",
+              "# 首页推荐流（SSE，不是 JSON，只能按行正则）：把打车、天气、顺路车主、榜单、信息流卡片那一行改成 SSE 注释；改掉 has_more，否则 App 会一直加载下一页（底部的“探索本地”和“网络不畅”是 App 内置兜底，去不掉）",
+              "http-response ^https:\\/\\/ai\\.amap\\.com\\/v1\\/ai_rec\\/home_qs data:\\s\\{[^\\n]*.cardName.:.(taxiQS|hourlyWeather|rideshareRecruit|tipsRanking|contentCenterFeed)[^\\n]* : has_more(.):true has_more_off$1:true"
+            ]
+          },
+          "_extra_说明": "2026-12-16 抓包：「我的」页接口 m5.amap.com/ws/shield/dsp/profile/index/nodefaasv3，.data.cardList 里 9 张卡（MinePageConfCard、MineNewFootprintCard、MineCarOwnerCardV2、MineNewBEntranceCardV4、MineRowSlideCard 好友动态、MineMemberRecommendTaskCardV2 达人任务、PopularActivitiesCardV5/V2 活动、ContentCenterFeedCard 猜你喜欢，内容来自 /ws/info_bff/contentFeed）。高德平时用阿里私有长连接直连 IP（59.82.x、203.119.x），Surge 解不开；只拦 AMDC 不够，App 会沿用缓存的长连接地址，重装后才全走 HTTPS。已在 iPhone 上验证：重装后改写生效（先试过入口区只留订单和收藏，后来按用户要求整块去掉），速度正常。 首页卡片来自 ai.amap.com/v1/ai_rec/home_qs（SSE 流，每张卡一条 data 行，extra_info.cardName 区分：navContinuation 导航接续、frequentLocations 常去地点保留；taxiQS、hourlyWeather 第 1 页，rideshareRecruit、tipsRanking、contentCenterFeed 第 2 页）。 改 has_more 去不掉“探索本地”和“网络不畅”（App 内置兜底），但不改的话 App 会一直转圈加载下一页，所以保留。",
+          "hosts": [
+            "ai.amap.com"
+          ]
+        },
+        {
+          "id": "BaiduMap",
+          "name": "百度地图",
+          "sources": [
+            "百度地图"
+          ]
+        },
+        {
+          "id": "Didi",
+          "name": "滴滴出行",
+          "sources": [
+            "滴滴出行"
+          ]
+        },
+        {
+          "id": "Ctrip",
+          "name": "携程",
+          "sources": [
+            "携程"
+          ]
+        },
+        {
+          "id": "Fliggy",
+          "name": "飞猪",
+          "sources": [
+            "飞猪"
+          ]
+        },
+        {
+          "id": "12306",
+          "name": "12306",
+          "sources": [
+            "12306"
+          ]
+        },
+        {
+          "id": "Umetrip",
+          "name": "航旅纵横",
+          "sources": [
+            "航旅纵横"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Tools",
+      "name": "工具金融运营商",
+      "apps": [
+        {
+          "id": "Baidu",
+          "name": "百度",
+          "sources": [
+            "百度"
+          ]
+        },
+        {
+          "id": "BaiduNetdisk",
+          "name": "百度网盘",
+          "sources": [
+            "百度网盘"
+          ]
+        },
+        {
+          "id": "Quark",
+          "name": "夸克",
+          "sources": [
+            "夸克"
+          ]
+        },
+        {
+          "id": "WPS",
+          "name": "WPS",
+          "sources": [
+            "WPS"
+          ]
+        },
+        {
+          "id": "Keep",
+          "name": "Keep",
+          "sources": [
+            "Keep"
+          ]
+        },
+        {
+          "id": "UnionPay",
+          "name": "云闪付",
+          "sources": [
+            "云闪付"
+          ]
+        },
+        {
+          "id": "CMB",
+          "name": "招商银行",
+          "sources": [
+            "招商银行"
+          ]
+        },
+        {
+          "id": "ChinaMobile",
+          "name": "中国移动",
+          "sources": [
+            "中国移动"
+          ]
+        },
+        {
+          "id": "ChinaUnicom",
+          "name": "中国联通",
+          "sources": [
+            "中国联通"
+          ]
+        },
+        {
+          "id": "ChinaTelecom",
+          "name": "中国电信",
+          "sources": [
+            "中国电信"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Entertainment",
+      "name": "娱乐",
+      "apps": [
+        {
+          "id": "DailyRacing",
+          "name": "每日赛车",
+          "desc": "每日赛车：去开屏广告，激励视频不受影响。装上后冷启动两次才生效（App 先用上次缓存的广告位）。",
+          "sources": [],
+          "hosts": [
+            "api.romielf.com"
+          ],
+          "extra": {
+            "Body Rewrite": [
+              "# 开屏：advert_v3 下发各广告位 ID，清空 iOS 开屏位，聚合 SDK（api.wxcjgg.cn）就不会去要开屏广告。App 先用上次缓存的 ID，所以装上后第二次冷启动才生效",
+              "http-response-jq ^https?:\\/\\/api\\.romielf\\.com\\/index\\/advert_v3 '.data.advertisement.ios_splashId = \"\"'"
+            ]
+          },
+          "_extra_说明": "2026-12-16 用 Surge MCP 抓包确认并在 iPhone 上验证。只清开屏位，不动激励视频（看广告领奖励）；上游的 DOMAIN-SUFFIX,api.wxcjgg.cn,REJECT 会把激励视频一起拦掉，所以没用"
+        }
+      ]
+    }
+  ],
+  "sdk": {
+    "id": "AdSDK",
+    "name": "广告联盟 SDK（穿山甲/优量汇/快手联盟）",
+    "sources": [
+      "快手联盟,优量汇,穿山甲「广告联盟」"
+    ],
+    "hosts": [
+      "api-access.pangolin-sdk-toutiao.com",
+      "open.e.kuaishou.com",
+      "mi.gdt.qq.com"
+    ]
+  },
+  "priority": [
+    "Huya",
+    "Weibo",
+    "Taobao",
+    "JD",
+    "Meituan",
+    "Eleme",
+    "Amap"
+  ],
+  "_说明_priority": "用户最常用、广告最多的 App；会单独合成 Priority.sgmodule",
+  "dropHosts": [
+    {
+      "host": "www1.elecfans.com",
+      "reason": "电子发烧友的主机被上游错放进饿了么"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+#!name=去广告·每日赛车
+#!desc=每日赛车：去开屏广告，激励视频不受影响。装上后冷启动两次才生效（App 先用上次缓存的广告位）。
+#!category=SurgeBlock
+#!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
+#!date=2026-12-12 23:23:37
+#!requirement=CORE_VERSION>=20
+
+[Body Rewrite]
+# 抓包补充（SurgeBlock）
+# 开屏：advert_v3 下发各广告位 ID，清空 iOS 开屏位，聚合 SDK（api.wxcjgg.cn）就不会去要开屏广告。App 先用上次缓存的 ID，所以装上后第二次冷启动才生效
+http-response-jq ^https?:\/\/api\.romielf\.com\/index\/advert_v3 '.data.advertisement.ios_splashId = ""'
+
+[MITM]
+hostname = %APPEND% api.romielf.com

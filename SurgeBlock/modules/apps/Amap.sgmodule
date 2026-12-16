@@ -1,0 +1,45 @@
+#!name=去广告·高德地图
+#!desc=高德地图：开屏、弹窗、信息流广告；「我的」页去掉入口区、活动卡、达人任务、猜你喜欢、好友动态；首页常去地点下面的打车、天气、顺路车主、榜单、信息流卡片。「我的」页的数据平时走阿里私有长连接，装上模块后要重装一次高德才会改走 HTTPS，改写才生效。
+#!category=SurgeBlock
+#!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
+#!date=2026-12-12 23:23:37
+#!requirement=CORE_VERSION>=20
+
+[Rule]
+DOMAIN-SUFFIX,adiu.amap.com,REJECT
+DOMAIN,aboard.apilocate.amap.com,REJECT
+DOMAIN,apiinit.amap.com,REJECT
+DOMAIN,icloud-amap.com,REJECT
+DOMAIN,logs.amap.com,REJECT
+DOMAIN-SUFFIX,dualstack-logs.amap.com,REJECT
+DOMAIN-SUFFIX,logs.amap.com,REJECT
+DOMAIN-SUFFIX,optimus-ads.amap.com,REJECT
+DOMAIN-SUFFIX,page.amap.com,REJECT
+DOMAIN,optimus-ads.amap.com,REJECT
+DOMAIN,optimus-ads.amap.com.w.alikunlun.com,REJECT
+DOMAIN-SUFFIX,shouji.sougou.com,REJECT
+DOMAIN,u51.me,REJECT
+DOMAIN-SUFFIX,u51.me,REJECT
+
+# 抓包补充（SurgeBlock）
+# 拦高德的 AMDC 调度（Host amdc.m.taobao.com，直连写死的 IP），拿不到长连接地址就全走 HTTPS。已经缓存过调度结果的要重装一次 App
+AND,((URL-REGEX,"^http:\/\/.+\/amdc\/mobileDispatch"),(USER-AGENT,"AMapiPhone*")),REJECT
+
+[URL Rewrite]
+^https?:\/\/m5\.amap\.com\/ws\/valueadded\/ - reject
+^https?:\/\/amap-aos-info-nogw\.amap\.com\/ws\/aos\/alimama\/splash_screen_rt - reject
+
+[Body Rewrite]
+# 抓包补充（SurgeBlock）
+# 「我的」页：去掉入口区（订单、收藏、借钱等）、活动卡、达人任务、猜你喜欢、好友动态
+http-response-jq ^https:\/\/m5\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaasv3 '.data.cardList |= map(select((.dataType // "") | test("^(PopularActivitiesCard|MineMemberRecommendTaskCard|ContentCenterFeedCard|MineRowSlideCard|MineNewBEntranceCard)") | not))'
+# 首页推荐流（SSE，不是 JSON，只能按行正则）：把打车、天气、顺路车主、榜单、信息流卡片那一行改成 SSE 注释；改掉 has_more，否则 App 会一直加载下一页（底部的“探索本地”和“网络不畅”是 App 内置兜底，去不掉）
+http-response ^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_qs data:\s\{[^\n]*.cardName.:.(taxiQS|hourlyWeather|rideshareRecruit|tipsRanking|contentCenterFeed)[^\n]* : has_more(.):true has_more_off$1:true
+
+[Map Local]
+^https?:\/\/m5\.amap\.com\/ws\/shield\/dsp\/app\/startup\/init\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+^https?:\/\/optimus-ads\.amap\.com\/uploadimg\/[a-zA-Z0-9]+.gif data-type=text data=" " status-code=200
+
+[MITM]
+hostname = %APPEND% ai.amap.com, m*.amap.com, amap-aos-info-nogw.amap.com
