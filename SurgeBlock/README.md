@@ -29,7 +29,9 @@
 1. Surge → 首页 → MITM：生成并信任 CA 证书，打开 MITM。
 2. 把模块放到 iPhone 上：
    - 把 `modules/` 拷到 iCloud 云盘的 `Surge` 文件夹，然后在 Surge → 模块里勾选。
-   - 或者推到 GitHub，用 raw 链接「从 URL 安装模块」。
+   - 或者在 Surge → 模块 →「从 URL 安装模块」，填 raw 链接，例如
+     `https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/SurgeBlock/modules/Priority.sgmodule`
+     以后在模块列表里点「更新」就能拿到新版。
 3. 装好后，有开屏缓存的 App 要清缓存或重装一次。很多 App 在上一次启动时就把下一次的开屏图下载好了。
 
 ## 抓包补充的规则
@@ -73,3 +75,7 @@ Surge iOS 6.0 / Mac 6.11 起，HTTP API 自带 MCP 接口，Claude Code 可以�
 3. 冷启动一次目标 App（先划掉后台再打开），让 Claude 读最近的请求，找出开屏广告接口，再把规则写进 `apps.json` 和对应模块。
 
 这个 key 能完全控制 Surge（包括运行脚本），只在自家可信的网络里开。
+
+## 许可
+
+规则改编自 [fmz200/wool_scripts](https://github.com/fmz200/wool_scripts)（GPL-3.0），本文件夹同样按 GPL-3.0 发布，见 `LICENSE`。
