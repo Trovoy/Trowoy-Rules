@@ -480,7 +480,8 @@
     "JD",
     "Meituan",
     "Eleme",
-    "Amap"
+    "Amap",
+    "DailyRacing"
   ],
   "_说明_priority": "用户最常用、广告最多的 App；会单独合成 Priority.sgmodule",
   "dropHosts": [

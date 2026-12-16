@@ -56,7 +56,7 @@
 | apps/ChinaUnicom.sgmodule | 7 | 2 |
 | apps/ChinaTelecom.sgmodule | 6 | 2 |
 | apps/DailyRacing.sgmodule | 1 | 1 |
-| Priority.sgmodule | 194 | 23 |
+| Priority.sgmodule | 195 | 24 |
 | All.sgmodule | 998 | 158 |
 | AdSDK.sgmodule | 1 | 3 |
 
