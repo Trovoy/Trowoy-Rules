@@ -1,5 +1,7 @@
 # Trowoy Rules
 
+> `SurgeBlock/`：按 App 拆分的 Surge 去广告模块（开屏、弹窗、信息流），改编自 fmz200/wool_scripts，按 GPL-3.0 发布。和下面的分流规则不同，这个文件夹包含改编后的社区规则。说明见 [SurgeBlock/README.md](SurgeBlock/README.md)。
+
 Personal supplements for Surge, also converted by the Trowoy Worker for FlClash. These files contain public routing rules only.
 
 - `Apple-Siri.list`: all 16 user-selected Apple/Siri/iCloud/ChatGPT/OpenAI overrides, routed to Gateway. Load immediately after Claude and before normal AI/Apple/DIRECT rules.
