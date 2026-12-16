@@ -1,4 +1,5 @@
 # Trowoy: user-selected Gateway overrides
+# Legacy alias of Apple-Siri.list, kept for profiles that still reference this URL. Edit Apple-Siri.list instead.
 DOMAIN-SUFFIX,itunes.apple.com
 DOMAIN-SUFFIX,smp-device-content.apple.com
 DOMAIN-SUFFIX,xp.apple.com
