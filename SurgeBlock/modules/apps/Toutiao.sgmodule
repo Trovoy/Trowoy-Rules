@@ -1,0 +1,34 @@
+#!name=去广告·今日头条
+#!desc=今日头条：开屏、弹窗、信息流广告。改完需清缓存或重装 App 才能去掉已缓存的开屏图。
+#!category=SurgeBlock
+#!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
+#!date=2026-12-12 23:23:37
+#!requirement=CORE_VERSION>=20
+
+[Rule]
+DOMAIN-KEYWORD,clk.gentags.net,REJECT
+DOMAIN-KEYWORD,dm.pstatp.com,REJECT
+DOMAIN-KEYWORD,dm.bytedance.com,REJECT
+DOMAIN-KEYWORD,uop.umeng.com,REJECT
+DOMAIN-KEYWORD,m.suning.com,REJECT
+DOMAIN-KEYWORD,adshare.toutiao.com,REJECT
+DOMAIN-KEYWORD,tunion-api.m.taobao.com,REJECT
+DOMAIN-KEYWORD,s1.pstatp.com,REJECT
+DOMAIN-KEYWORD,s2.pstatp.com,REJECT
+DOMAIN-KEYWORD,s3.pstatp.com,REJECT
+DOMAIN-KEYWORD,a3.pstatp.com,REJECT
+DOMAIN-KEYWORD,a3.bytecdn.cn,REJECT
+DOMAIN-SUFFIX,ad.toutiao.com,REJECT
+DOMAIN-SUFFIX,dm.toutiao.com,REJECT
+DOMAIN-SUFFIX,dsp.toutiao.com,REJECT
+DOMAIN-SUFFIX,nativeapp.toutiao.com,REJECT
+DOMAIN-SUFFIX,partner.toutiao.com,REJECT
+DOMAIN-SUFFIX,track.toutiao.com,REJECT
+DOMAIN-SUFFIX,dm.pstatp.com,REJECT
+DOMAIN-SUFFIX,pb3.pstatp.com,REJECT
+DOMAIN-SUFFIX,s3a.pstatp.com,REJECT
+
+[URL Rewrite]
+# 感谢【Jörgen Frecht】分享
+^https?:\/\/p\d\.pstatp.com\/origin - reject
+^https?:\/\/pb\d\.pstatp.com\/origin - reject

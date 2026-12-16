@@ -1,0 +1,18 @@
+#!name=去广告·飞猪
+#!desc=飞猪：开屏、弹窗、信息流广告。改完需清缓存或重装 App 才能去掉已缓存的开屏图。
+#!category=SurgeBlock
+#!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
+#!date=2026-12-12 23:23:37
+#!requirement=CORE_VERSION>=20
+
+[URL Rewrite]
+^https?:\/\/gw\.alicdn\.com\/mt\/ - reject
+^https?:\/\/gw\.alicdn\.com\/imgextra\/\w{2}\/[\w!]+-\d-tps-\d{3}-\d{4}\.(jpg|png)$ - reject
+
+[Map Local]
+^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.(allresource|predict) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.trip\.activity\.querytmsresources\/1\.0\?type=originaljson data-type=tiny-gif status-code=200
+
+[MITM]
+hostname = %APPEND% acs.m.taobao.com, gw.alicdn.com

@@ -1,0 +1,42 @@
+#!name=去广告·淘宝闪购（饿了么）
+#!desc=淘宝闪购（饿了么）：开屏、弹窗、信息流广告。开屏靠拦阿里长连接逼 App 走 HTTPS 再清空素材列表，必须开着 MITM，否则闪购首页会打不开。已缓存的开屏图要等 App 下次拉素材后才清掉，或重装 App。
+#!category=SurgeBlock
+#!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
+#!date=2026-12-12 23:23:37
+#!requirement=CORE_VERSION>=20
+
+[Rule]
+DOMAIN-SUFFIX,app-monitor.ele.me,REJECT
+DOMAIN-SUFFIX,client-api.ele.me,REJECT
+DOMAIN-SUFFIX,grand.ele.me,REJECT
+DOMAIN-SUFFIX,mobile-pubt.ele.me,REJECT
+DOMAIN-SUFFIX,newton-api.ele.me,REJECT
+
+# 抓包补充（SurgeBlock）
+# 开屏素材平时走阿里自有长连接（Surge 解不开）。只拦 waimai-guide 上非 HTTP 的连接，App 会退回普通 HTTPS；必须配合 MITM，否则 HTTPS 也会被拦
+AND,((DOMAIN,waimai-guide.ele.me),(NOT,((URL-REGEX,"^https?:\/\/waimai-guide\.ele\.me\/")))),REJECT
+# 拦 AMDC 调度，不让它下发长连接策略（App 用写死的 IP 直连，所以再按 UA 拦一次）
+DOMAIN,amdc.m.ele.me,REJECT
+AND,((URL-REGEX,"^http:\/\/.+\/amdc\/mobileDispatch"),(USER-AGENT,"eleme*")),REJECT
+
+[URL Rewrite]
+# 开屏广告
+^https?:\/\/elemecdn\.com\/.+\/sitemap - reject
+^https?:\/\/fuss10\.elemecdn\.com\/.+\/w\/640\/h\/\d{3,4} - reject
+^https?:\/\/fuss10\.elemecdn\.com\/.+\/w\/750\/h\/\d{3,4} - reject
+^https?:\/\/cube\.elemecdn\.com\/[\w\/]+\.jpeg\?x-oss-process=image\/resize,m_fill,w_1\d{3},h_2\d{3}\/format,webp\/ - reject
+^https?:\/\/cube\.elemecdn\.com\/[\w\/]+\.jpeg\?x-oss-process=image\/resize,m_fill,w_6\d{2},h_8\d{2}\/format,webp\/ - reject
+^https?:\/\/cube\.elemecdn\.com\/[\w\/]+\.jpeg\?x-oss-process=image\/resize,m_fill,w_\d{3},h_\d{4}\/format,webp\/ - reject
+^https?:\/\/cube\.elemecdn\.com\/\w\/\w{2}\/\w+mp4\.mp4\? - reject
+^https?:\/\/(nr-op|cube)\.elemecdn\.com\/.+\.jpeg\?x-oss-process=image\/resize,m_fill,w_\d{4,},h_\d{4,}\/($|format,webp\/$) - reject
+
+[Body Rewrite]
+# 抓包补充（SurgeBlock）
+# 开屏素材预缓存（sceneCode=bootupScreenData）：清空素材列表
+http-response-jq ^https:\/\/waimai-guide\.ele\.me\/\w+\/mtop\.alsc\.eleme\.bootup\.screen\.data\.get\/.+bootupScreenData '.data.data.fields.items = []'
+
+[Map Local]
+^https?:\/\/fuss10\.elemecdn\.com\/.+?\.mp4 data-type=tiny-gif status-code=200
+
+[MITM]
+hostname = %APPEND% waimai-guide.ele.me, elemecdn.com, fuss10.elemecdn.com, cube.elemecdn.com, nr-op.elemecdn.com

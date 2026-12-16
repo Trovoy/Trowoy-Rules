@@ -1,0 +1,12 @@
+#!name=去广告·广告联盟 SDK
+#!desc=拦截穿山甲、优量汇、快手联盟等广告 SDK，对没单独适配的小游戏、工具类 App 也有效。个别 App 的激励视频（看广告领奖励）会因此失效。
+#!category=SurgeBlock
+#!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
+#!date=2026-12-12 23:23:37
+#!requirement=CORE_VERSION>=20
+
+[Script]
+快手联盟,优量汇,穿山甲「广告联盟」 = type=http-response, pattern=^https:\/\/(api-access\.pangolin-sdk-toutiao\.com\/api\/ad\/union\/sdk\/get_ads|open\.e\.kuaishou\.com\/rest\/e\/v3\/open\/univ$|mi\.gdt\.qq\.com\/gdt_mview\.fcg\?), script-path=https://raw.githubusercontent.com/app2smile/rules/df6366a7024e0b3f0aa3510c5b791eea6f3cba89/js/adsense.js, requires-body=true, timeout=60
+
+[MITM]
+hostname = %APPEND% api-access.pangolin-sdk-toutiao.com, open.e.kuaishou.com, mi.gdt.qq.com
