@@ -1,62 +1,88 @@
 # Trowoy Rules
 
-> `SurgeBlock/`：按 App 拆分的 Surge 去广告模块（开屏、弹窗、信息流），改编自 fmz200/wool_scripts，按 GPL-3.0 发布。和下面的分流规则不同，这个文件夹包含改编后的社区规则。说明见 [SurgeBlock/README.md](SurgeBlock/README.md)。
+简体中文 | [English](README.en.md)
 
-Personal supplements for Surge, also converted by the Trowoy Worker for FlClash. These files contain public routing rules only.
+Trowoy 的个人 Surge 规则补充。分流规则同时由 Trowoy Worker 转换给 FlClash 使用。仓库只放公开的分流规则，不放订阅、节点、证书或令牌。
 
-- `Apple-Siri.list`: all 16 user-selected Apple/Siri/iCloud/ChatGPT/OpenAI overrides, routed to Gateway. Load immediately after Claude and before normal AI/Apple/DIRECT rules.
-- `Claude.list`: priority Claude/Anthropic service domains, exact auxiliary endpoints and registered Anthropic IP/ASN supplements. Place first and route to AI.
-- `Claude-Shared-Optional.list`: shared telemetry, support and identity-check services from a community reference. Not enabled by the existing Trowoy configuration; see the review before opting in.
+另有 [`SurgeBlock/`](SurgeBlock/README.md)：按 App 拆分的 Surge 去广告模块，改编自社区规则，按 GPL-3.0 发布。
 
-- `AI-CN.list`: direct-routing overrides for Chinese AI providers, including international domain aliases. Load before all overseas AI sets.
-
-- `AI-Global.list`: narrowly scoped overseas AI endpoints missing from the reviewed community snapshots. Route to the AI policy.
-
-## Suggested order
-
-```ini
-
-RULE-SET,https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/Claude.list,AI,extended-matching,update-interval=86400
-RULE-SET,https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/Apple-Siri.list,Gateway,extended-matching,update-interval=86400
-
-RULE-SET,https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/AI-CN.list,DIRECT,extended-matching,update-interval=86400
-
-RULE-SET,https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-ai-cn.list,DIRECT,extended-matching,update-interval=86400
-
-RULE-SET,https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/AI-Global.list,AI,extended-matching,update-interval=86400
-
-RULE-SET,https://ruleset.skk.moe/List/non_ip/ai.conf,AI,extended-matching,update-interval=86400
-
-RULE-SET,https://raw.githubusercontent.com/hoobnn/fly-rule/release/metacubex/geosite/surge/category-ai-!cn.conf,AI,extended-matching,update-interval=86400
+## 目录
 
 ```
+Trowoy-Rules/
+├── Claude.list                   # Claude / Anthropic 优先分流 → AI
+├── Apple-Siri.list               # Apple / Siri / iCloud / ChatGPT 指定走 Gateway
+├── Gateway.list                  # Apple-Siri.list 的旧文件名，保留兼容
+├── AI-CN.list                    # 国内 AI 服务 → DIRECT
+├── AI-Global.list                # 社区规则漏掉的海外 AI 端点 → AI
+├── Claude-Shared-Optional.list   # 可选：Claude 用到的共享服务，默认不加载
+├── docs/
+│   └── Claude-review-2026-11-20.md
+└── SurgeBlock/                   # 去广告模块，见 SurgeBlock/README.md
+```
 
-The final source converts MetaCubeX rules to Surge syntax, dropping unsupported DOMAIN-REGEX entries. Community sources maintain their own licenses and update schedules. They are referenced, not copied into this repository.
+## 规则文件
 
-Edit the appropriate list to add a domain. Keep Surge rule syntax, omit policy names inside the lists, and avoid broad shared CDN, login, telemetry, or keyword rules. Changes take effect after Surge refreshes its rule sets; the interval above is 24 hours. Main profile refresh and rule-set refresh are separate client operations.
+| 文件 | 策略 | 说明 |
+|---|---|---|
+| `Claude.list` | AI | Claude/Anthropic 服务域名、精确辅助端点、Anthropic 注册的 IP 段和 ASN。放在最前面 |
+| `Apple-Siri.list` | Gateway | 用户指定的 16 条 Apple/Siri/iCloud/ChatGPT/OpenAI 规则。紧跟 Claude，放在一般 AI、Apple、DIRECT 规则之前 |
+| `AI-CN.list` | DIRECT | 国内 AI 服务，包括它们的国际域名。放在所有海外 AI 规则之前 |
+| `AI-Global.list` | AI | 社区规则里没有的海外 AI 端点，范围尽量窄 |
+| `Claude-Shared-Optional.list` | 自选 | 遥测、客服、身份验证等共享服务，会影响其他 App。Trowoy 默认不加载，启用前先看[审查记录](docs/Claude-review-2026-11-20.md) |
+| `Gateway.list` | Gateway | 旧文件名，内容和 `Apple-Siri.list` 相同。请改用 `Apple-Siri.list` |
 
-Chinese services use DIRECT under this policy even when a community overseas set includes their international aliases. Global products such as Coze.com and Trae.ai follow the overseas sets; Coze.cn and Trae.cn follow the Chinese set. This is an explicit routing preference, not a guarantee of service availability from every network.
+规则文件里不写策略名，策略在配置的 `RULE-SET` 行上指定。
 
-No subscriptions, proxies, certificates, or tokens belong in this repository. There is no scheduled generation: personal lists change when edited; community sets update independently.
+## 推荐顺序
 
-## Claude priority and limits
+```ini
+RULE-SET,https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/Claude.list,AI,extended-matching,update-interval=86400
+RULE-SET,https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/Apple-Siri.list,Gateway,extended-matching,update-interval=86400
+RULE-SET,https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/AI-CN.list,DIRECT,extended-matching,update-interval=86400
+RULE-SET,https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-ai-cn.list,DIRECT,extended-matching,update-interval=86400
+RULE-SET,https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/AI-Global.list,AI,extended-matching,update-interval=86400
+RULE-SET,https://ruleset.skk.moe/List/non_ip/ai.conf,AI,extended-matching,update-interval=86400
+RULE-SET,https://raw.githubusercontent.com/hoobnn/fly-rule/release/metacubex/geosite/surge/category-ai-!cn.conf,AI,extended-matching,update-interval=86400
+```
 
-`Claude.list` is loaded before LAN, manual and general routing rules in Trowoy. It explicitly covers service domain suffixes, so new subdomains under those suffixes also match. It includes API, authentication, downloads, file/Artifact and MCP service domains independently of community coverage. Two exact Datadog hostnames listed in Anthropic's network documentation are included; these hostnames may also receive unrelated applications' telemetry.
+最后一条把 MetaCubeX 规则转成 Surge 语法，转换时丢掉 Surge 不支持的 `DOMAIN-REGEX`。社区规则只引用、不复制进本仓库，许可和更新频率由各自维护者决定。
 
-Sources: https://code.claude.com/docs/en/network-config and the reviewed MetaCubeX Anthropic domain snapshot. Validation uses offline rule matching, not requests to Claude services. The list also includes registered IPv4/IPv6 networks and ASN 399358 with `no-resolve`. These do not enumerate every CDN address or identify all traffic from an iOS app: shared CDN/login endpoints, arbitrary external MCP servers, and future unrelated domains cannot be reliably attributed to Claude by domain-only rules. Per-app full-traffic enforcement requires a supported device/per-app VPN policy or manual global routing to AI during use. It must not be claimed as achieved by this domain list alone.
+**国内服务一律 DIRECT。** 即使海外社区规则收录了国内服务的国际域名，也按国内走。Coze.com、Trae.ai 这类海外产品跟海外规则，Coze.cn、Trae.cn 跟国内规则。这是分流偏好，不保证每个网络下都能用。
 
-## Explicit Gateway overrides (2026-11-11)
+## 维护
 
-Per the user's latest preference, all 16 entries in Apple-Siri.list route to Gateway, including chatgpt.com and openai.com. These take precedence over the general AI sets and Apple domestic/CDN DIRECT rules. Claude remains the highest-priority AI set. Other OpenAI-related domains, such as oaiusercontent.com, retain their existing policy unless explicitly added here; this list changes exactly the supplied rules, not every related service dependency.
+- 加域名就改对应的 `.list`。保持 Surge 规则语法，不写策略名。
+- 不加宽泛的共享 CDN、登录、遥测或关键字规则。
+- 改完后要在 Surge 里刷新规则集才生效（上面的间隔是 24 小时）。更新托管配置和刷新规则集是两回事。
+- 只改规则文件不需要重新部署 Worker。FlClash 刷新它的 rule-provider 即可。
+- 没有定时生成：个人规则只在手动编辑时变化，社区规则各自更新。
 
-The siri keyword and icloud-content.com suffix intentionally preserve the supplied matching scope. The keyword matches any domain containing siri; the iCloud suffix also covers non-AI content. These are explicit user overrides, not an Apple Intelligence-only detector. A name-specific host such as p150-acsegateway.icloud.com matches only that host, not every numbered gateway.
+## Claude 优先分流
 
-Policies live in the private Surge profile's RULE-SET references, not inside these public lists. Edit Apple-Siri.list to maintain these entries; a list-only edit requires a Surge rule-set refresh, not a Worker deployment.
+`Claude.list` 在 Trowoy 里排在局域网、手动和一般分流规则之前。它用后缀匹配服务域名，所以这些后缀下新出现的子域名也会命中。API、登录、下载、文件/Artifact、MCP 服务域名都单独写了，不依赖社区规则。Anthropic 网络文档列出的两个 Datadog 精确主机也在其中，这两个主机可能也会收到其他 App 的遥测。
 
-`Apple-Siri.list` is the canonical filename. `Gateway.list` remains a legacy snapshot so profiles that have not refreshed their reference continue to work. Refresh the managed profile to use the canonical URL. Rule content and Gateway policy are unchanged.
+列表还包括 Anthropic 注册的 IPv4/IPv6 段和 ASN 399358（带 `no-resolve`）。
 
-## Community reference review (2026-11-20)
+**局限：** 只靠域名规则，没法把共享 CDN 和登录端点、任意外部 MCP 服务器、以后的无关域名可靠地归到 Claude，也没法识别 iOS App 的全部流量。要按 App 强制全部流量，需要设备支持的 per-app VPN 策略，或者使用期间手动切全局走 AI。不能声称单靠这份列表就做到了。
 
-Reviewed https://ip.net.coffee/claude/site.html against the existing list, current official Claude Code network documentation and ARIN registration records. All seven core suffixes and the listed exact CDN/authentication hosts were already covered. Added three IP/ASN rules; existing service entries remain intact.
+来源：[Claude Code 网络配置文档](https://code.claude.com/docs/en/network-config)、审查过的 MetaCubeX Anthropic 域名快照。校验用离线规则匹配，没有请求 Claude 服务。
 
-Shared services and broad keywords are collected in `Claude-Shared-Optional.list`, without adding a reference to the active configuration. They may route unrelated apps, Google Maps or other vendors' verification traffic to AI. Their use by Claude is a community claim, not a guarantee for every version. Global NTP rules were not imported: NTP conveys time, not a timezone. See [the review](docs/Claude-review-2026-11-20.md) for scope, sources and update steps.
+## Apple-Siri 指定走 Gateway
+
+按用户偏好（2026-11-11），`Apple-Siri.list` 的 16 条规则都走 Gateway，包括 chatgpt.com 和 openai.com。它们优先于一般 AI 规则和 Apple 国内/CDN 的 DIRECT 规则，Claude 仍然是最优先的 AI 规则。其他 OpenAI 相关域名（如 oaiusercontent.com）保持原来的策略，除非显式加进来。
+
+- `siri` 关键字会匹配任何含 siri 的域名，`icloud-content.com` 后缀也覆盖非 AI 内容。这是用户指定的范围，不是只识别 Apple Intelligence。
+- `p150-acsegateway.icloud.com` 这种带编号的主机只匹配它自己，不覆盖其他编号的网关。
+
+`Apple-Siri.list` 是正式文件名，`Gateway.list` 是旧快照，留给还没刷新引用的配置。刷新托管配置即可换到新地址，规则内容和策略不变。
+
+## 社区参考审查（2026-11-20）
+
+对照 [ip.net.coffee/claude](https://ip.net.coffee/claude/site.html)、Claude Code 官方网络文档和 ARIN 注册记录复查了 `Claude.list`。七个核心后缀和列出的 CDN/登录主机原本都已覆盖，新增三条 IP/ASN 规则。
+
+共享服务和宽泛关键字收进 `Claude-Shared-Optional.list`，不在当前配置里引用：它们可能把无关 App、Google 地图或其他厂商的验证流量也带到 AI。没有导入全局 NTP 规则：NTP 只同步时间，不传时区。详见[审查记录](docs/Claude-review-2026-11-20.md)。
+
+## 许可
+
+根目录的分流规则是个人整理的公开规则。`SurgeBlock/` 按 GPL-3.0 发布，见 [SurgeBlock/LICENSE](SurgeBlock/LICENSE)。
