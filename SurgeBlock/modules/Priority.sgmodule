@@ -1,5 +1,5 @@
 #!name=去广告·常用
-#!desc=常用 App 合集：虎牙直播、微博、淘宝、京东、美团、淘宝闪购（饿了么）、高德地图
+#!desc=常用 App 合集：虎牙直播、微博、淘宝、京东、美团、淘宝闪购（饿了么）、高德地图、每日赛车
 #!category=SurgeBlock
 #!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
 #!date=2026-12-12 23:23:37
@@ -197,6 +197,11 @@ http-response-jq ^https:\/\/m5\.amap\.com\/ws\/shield\/dsp\/profile\/index\/node
 # 首页推荐流（SSE，不是 JSON，只能按行正则）：把打车、天气、顺路车主、榜单、信息流卡片那一行改成 SSE 注释；改掉 has_more，否则 App 会一直加载下一页（底部的“探索本地”和“网络不畅”是 App 内置兜底，去不掉）
 http-response ^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_qs data:\s\{[^\n]*.cardName.:.(taxiQS|hourlyWeather|rideshareRecruit|tipsRanking|contentCenterFeed)[^\n]* : has_more(.):true has_more_off$1:true
 
+# ===== 每日赛车 =====
+# 抓包补充（SurgeBlock）
+# 开屏：advert_v3 下发各广告位 ID，清空 iOS 开屏位，聚合 SDK（api.wxcjgg.cn）就不会去要开屏广告。App 先用上次缓存的 ID，所以装上后第二次冷启动才生效
+http-response-jq ^https?:\/\/api\.romielf\.com\/index\/advert_v3 '.data.advertisement.ios_splashId = ""'
+
 [Map Local]
 # ===== 虎牙直播 =====
 ^https?:\/\/cdnfile1\.msstatic\.com\/cdnfile\/appad\/ data-type=tiny-gif status-code=200
@@ -306,4 +311,4 @@ http-response ^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_qs data:\s\{[^\n]*.card
 京东 = type=http-response, pattern=^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=(deliverLayer|getTabHomeInfo|myOrderInfo|orderTrackBusiness|personinfoBusiness|start|welcomeHome), script-path=https://raw.githubusercontent.com/fmz200/wool_scripts/ba0c19e22f5217f010d1e75f15ba74b95970f8ed/Scripts/jingdong/jingdong.js, requires-body=true, timeout=60
 
 [MITM]
-hostname = %APPEND% cdn.wup.huya.com, cdnfile1.msstatic.com, live-ads.huya.com, *.weibo.cn, *.weibo.com, weibo.com, overseas.weico.cc, acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, api.m.jd.com, wmapi.meituan.com, img.meituan.net, s3plus.meituan.net, flowplus.meituan.net, waimai-guide.ele.me, elemecdn.com, fuss10.elemecdn.com, cube.elemecdn.com, nr-op.elemecdn.com, ai.amap.com, m*.amap.com, amap-aos-info-nogw.amap.com
+hostname = %APPEND% cdn.wup.huya.com, cdnfile1.msstatic.com, live-ads.huya.com, *.weibo.cn, *.weibo.com, weibo.com, overseas.weico.cc, acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, api.m.jd.com, wmapi.meituan.com, img.meituan.net, s3plus.meituan.net, flowplus.meituan.net, waimai-guide.ele.me, elemecdn.com, fuss10.elemecdn.com, cube.elemecdn.com, nr-op.elemecdn.com, ai.amap.com, m*.amap.com, amap-aos-info-nogw.amap.com, api.romielf.com
