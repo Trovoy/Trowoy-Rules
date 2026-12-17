@@ -1,0 +1,24 @@
+#!name=去广告·Floating Clock
+#!desc=Floating Clock（悬浮时钟）：去开屏广告。App 启动时同时向多家广告联盟竞价要广告，这里把这些联盟的接口都拦掉。
+#!category=SurgeBlock
+#!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
+#!date=2026-12-12 23:23:37
+#!requirement=CORE_VERSION>=20
+
+[Rule]
+# 抓包补充（SurgeBlock）
+# Floating Clock 的聚合广告：穿山甲、Sigmob、倍孜、章鱼、推啊、1RTB、富媒、趣盟。App 自己的接口在 hzjuzhi.com，不受影响
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,sigmob.cn,REJECT
+DOMAIN-SUFFIX,beizi.biz,REJECT
+DOMAIN-SUFFIX,hubcloud.com.cn,REJECT
+DOMAIN-SUFFIX,1rtb.net,REJECT
+DOMAIN-SUFFIX,1rtb.com,REJECT
+DOMAIN-SUFFIX,zhangyuyidong.cn,REJECT
+DOMAIN-SUFFIX,tuia.cn,REJECT
+DOMAIN-SUFFIX,adn-plus.com.cn,REJECT
+DOMAIN-SUFFIX,richmob.cn,REJECT
+DOMAIN-SUFFIX,yunxish.com,REJECT

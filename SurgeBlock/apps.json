@@ -469,6 +469,33 @@
           "sources": [
             "中国电信"
           ]
+        },
+        {
+          "id": "FloatingClock",
+          "name": "Floating Clock",
+          "desc": "Floating Clock（悬浮时钟）：去开屏广告。App 启动时同时向多家广告联盟竞价要广告，这里把这些联盟的接口都拦掉。",
+          "sources": [],
+          "hosts": [],
+          "extra": {
+            "Rule": [
+              "# Floating Clock 的聚合广告：穿山甲、Sigmob、倍孜、章鱼、推啊、1RTB、富媒、趣盟。App 自己的接口在 hzjuzhi.com，不受影响",
+              "DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT",
+              "DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT",
+              "DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT",
+              "DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT",
+              "DOMAIN-SUFFIX,sigmob.cn,REJECT",
+              "DOMAIN-SUFFIX,beizi.biz,REJECT",
+              "DOMAIN-SUFFIX,hubcloud.com.cn,REJECT",
+              "DOMAIN-SUFFIX,1rtb.net,REJECT",
+              "DOMAIN-SUFFIX,1rtb.com,REJECT",
+              "DOMAIN-SUFFIX,zhangyuyidong.cn,REJECT",
+              "DOMAIN-SUFFIX,tuia.cn,REJECT",
+              "DOMAIN-SUFFIX,adn-plus.com.cn,REJECT",
+              "DOMAIN-SUFFIX,richmob.cn,REJECT",
+              "DOMAIN-SUFFIX,yunxish.com,REJECT"
+            ]
+          },
+          "_extra_说明": "2026-12-17 抓包：冷启动时向上述广告联盟竞价要开屏。用临时规则全拦后冷启动 3 次无开屏，时间显示、悬浮时钟等功能正常。会连带拦掉 App 内的激励视频"
         }
       ]
     },
@@ -517,7 +544,8 @@
     "Amap",
     "DailyRacing",
     "Xianyu",
-    "QQMusic"
+    "QQMusic",
+    "FloatingClock"
   ],
   "_说明_priority": "用户最常用、广告最多的 App；会单独合成 Priority.sgmodule",
   "dropHosts": [
