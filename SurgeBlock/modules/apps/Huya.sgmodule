@@ -25,4 +25,4 @@ DOMAIN-SUFFIX,3dm.huya.com,REJECT
 ^https?://live-ads\.huya\.com/live/getAllEntrance.*$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 [MITM]
-hostname = %APPEND% cdn.wup.huya.com, cdnfile1.msstatic.com, live-ads.huya.com
+hostname = %APPEND% cdnfile1.msstatic.com, live-ads.huya.com

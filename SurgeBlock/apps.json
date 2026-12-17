@@ -507,6 +507,10 @@
     {
       "host": "www1.elecfans.com",
       "reason": "电子发烧友的主机被上游错放进饿了么"
+    },
+    {
+      "host": "cdn.wup.huya.com",
+      "reason": "虎牙对这个域名做了证书锁定，MITM 必失败，App 会不停重试，Surge 一直报 TLS 握手失败。要拦的 /launch/queryHttpDns 走的是 http，不需要 MITM"
     }
   ]
 }
