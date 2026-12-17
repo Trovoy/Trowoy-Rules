@@ -13,6 +13,10 @@
     {
       "pattern": "elecfans",
       "reason": "电子发烧友的规则被上游错放进饿了么，与本 App 无关"
+    },
+    {
+      "pattern": "bootpreload",
+      "reason": "微博开屏预加载：上游直接返回 {} 或拒绝，App 收不到新数据就一直用本地缓存的旧开屏（抓包见 expose-monitor api=preload）。改为放行，在 Weibo 的 extra 里把每条广告的投放时间改到 2040 年"
     }
   ],
   "groups": [
@@ -26,7 +30,14 @@
           "sources": [
             "微博去广告&净化",
             "Weico(微博客户端)"
-          ]
+          ],
+          "extra": {
+            "Body Rewrite": [
+              "# 微博开屏是本地缓存的预加载广告，清缓存也不会删。放行预加载接口，把每条广告的投放时间改到 2040 年，App 用新数据覆盖缓存后就不再展示",
+              "http-response-jq ^https:\\/\\/bootpreload\\.uve\\.weibo\\.com\\/v\\d\\/ad\\/preload 'if (.ads|type)==\"array\" then .ads |= map(.start_date=2208960000 | .end_date=2209046399 | .begintime=\"2040-01-01 00:00:00\" | .endtime=\"2040-01-01 23:59:59\" | .displaytime=0 | .daily_display_cnt=0 | .total_display_cnt=0) else . end'"
+            ]
+          },
+          "_extra_说明": "2026-12-17 抓包：开屏广告的接口都已拦截，但每次冷启动 sdkmonitor 都上报 api=preload 的曝光，说明开屏来自本地缓存。上游把 bootpreload 返回 {}，App 不会因此清缓存。"
         },
         {
           "id": "Xiaohongshu",
@@ -185,7 +196,14 @@
           "name": "京东",
           "sources": [
             "京东"
-          ]
+          ],
+          "extra": {
+            "Rule": [
+              "# 京东的开屏素材走 api.m.jd.com 上的私有长连接（非 HTTP），Surge 解不开。只拦这条非 HTTP 连接，App 会退回普通 HTTPS，首页照常，开屏素材不再下发。已缓存的开屏要在 京东→设置→清除本地缓存 后才消失。必须开着 MITM（api.m.jd.com 已在主机名里）",
+              "AND,((DOMAIN,api.m.jd.com),(NOT,((URL-REGEX,\"^https?:\\/\\/api\\.m\\.jd\\.com\\/\")))),REJECT"
+            ]
+          },
+          "_extra_说明": "2026-12-17 抓包：开屏素材不在任何 HTTPS 接口里（看过 universalPreDownload、basicConfig、xview2Config、welcomeHome、startup），只能来自 api.m.jd.com 的私有长连接（首次冷启动收 370 KB）。拦掉长连接后，清缓存再冷启动两次无开屏，首页正常。"
         },
         {
           "id": "Pinduoduo",
@@ -481,7 +499,8 @@
     "Meituan",
     "Eleme",
     "Amap",
-    "DailyRacing"
+    "DailyRacing",
+    "Xianyu"
   ],
   "_说明_priority": "用户最常用、广告最多的 App；会单独合成 Priority.sgmodule",
   "dropHosts": [
