@@ -1,5 +1,5 @@
 #!name=去广告·常用
-#!desc=常用 App 合集：虎牙直播、微博、淘宝、京东、美团、淘宝闪购（饿了么）、高德地图、每日赛车、闲鱼
+#!desc=常用 App 合集：虎牙直播、微博、淘宝、京东、美团、淘宝闪购（饿了么）、高德地图、每日赛车、闲鱼、QQ音乐
 #!category=SurgeBlock
 #!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
 #!date=2026-12-12 23:23:37
@@ -158,6 +158,42 @@ AND,((URL-REGEX,"^http:\/\/.+\/amdc\/mobileDispatch"),(USER-AGENT,"AMapiPhone*")
 AND,((URL-REGEX,"^http:\/\/.+\/amdc\/mobileDispatch"),(USER-AGENT,"%E9%97%B2%E9%B1%BC*")),REJECT
 DOMAIN-KEYWORD,iyes.youku.com,REJECT
 
+# ===== QQ音乐 =====
+DOMAIN,adstats.tencentmusic.com,REJECT
+DOMAIN,ad.tencentmusic.com,REJECT
+DOMAIN,adcdn.tencentmusic.com,REJECT
+DOMAIN,adcdn6.tencentmusic.com,REJECT
+DOMAIN,adexpo.tencentmusic.com,REJECT
+DOMAIN,adclick.tencentmusic.com,REJECT
+DOMAIN,otheve.beacon.qq.com,REJECT
+DOMAIN,monitor.music.qq.com,REJECT
+DOMAIN,stat.y.qq.com,REJECT
+DOMAIN,tmead.y.qq.com-NO-DROP,REJECT
+DOMAIN,oth.str.mdt.qq.com,REJECT
+DOMAIN,h.trace.qq.com,REJECT
+DOMAIN,sdk.e.qq.com,REJECT
+DOMAIN,p.l.qq.com,REJECT
+DOMAIN,us.l.qq.com,REJECT
+DOMAIN,tangram.e.qq.com,REJECT
+DOMAIN,tmeadbak.y.qq.com-NO-DROP,REJECT
+DOMAIN-SUFFIX,imtmp.net,REJECT
+DOMAIN,tmeadcomm.y.qq.com,REJECT
+DOMAIN,tmead.y.qq.com,REJECT
+DOMAIN-SUFFIX,rqd.qq.com,REJECT
+DOMAIN-SUFFIX,wup.imtt.qq.com,REJECT
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN-SUFFIX,android.rqd.qq.com,REJECT
+DOMAIN-SUFFIX,e.qq.com,REJECT
+DOMAIN-SUFFIX,v.gdt.qq.com,REJECT
+DOMAIN,amsweb-cdn-gz-1258344696.file.myqcloud.com,REJECT
+DOMAIN,wallpaper-1258344696.file.myqcloud.com,REJECT
+DOMAIN,xs.gdt.qq.com,REJECT
+
+# 抓包补充（SurgeBlock）
+# 广点通开屏素材 CDN 和腾讯音乐走 QUIC 的广告接口，上游都没拦
+DOMAIN-SUFFIX,gdtimg.com,REJECT
+DOMAIN,tmeadquic.y.qq.com,REJECT
+
 [URL Rewrite]
 # ===== 虎牙直播 =====
 ^https?:\/\/business\.msstatic\.com\/advertiser\/material - reject
@@ -188,6 +224,13 @@ DOMAIN-KEYWORD,iyes.youku.com,REJECT
 # ===== 闲鱼 =====
 # 消息页感兴趣推荐
 ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.playboy\.recommend\/1\.0 - reject
+
+# ===== QQ音乐 =====
+^https?:\/\/us\.l\.qq\.com\/exapp - reject
+^https?:\/\/y\.gtimg\.cn\/music\/common\/upload\/t_splash_info\/ - reject
+^https?:\/\/.+?\/music\/common\/upload\/t_splash_info\/ - reject
+^https?:\/\/((25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)\/music\/common\/upload\/t_splash_info\/ - reject
+^https:\/\/music\.y\.qq\.com\/maproxy\/getPbCompressAd - reject
 
 [Body Rewrite]
 # ===== 微博 =====
@@ -225,6 +268,11 @@ http-response-jq ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.
 http-response-jq ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.fun\.follow\.often\.visit '.data.sections = []'
 http-response-jq ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.circle\.myself\.banner\/1\.0 '.data.bannerList = []'
 http-response-jq ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.circle\.visited\/1\.0 '.data.visitedCircleList = []'
+
+# ===== QQ音乐 =====
+# 抓包补充（SurgeBlock）
+# QQ 音乐的开屏数据走 music.y.qq.com/maproxy/getInfo（上游只拦了 tmead 域名下的同名接口）。放行它，清空各广告位的广告列表和本地缓存清单，并打开 disable_feature_splash、把开屏次数 tme_splash_times 和轮播关掉，让 App 不再拿 WiFi 预加载的旧素材出开屏
+http-response-jq ^https:\/\/music\.y\.qq\.com\/maproxy\/getInfo 'if (.rpt_msg_pos_ad_info|type)=="array" then .rpt_msg_pos_ad_info |= map(.rpt_msg_ad_info=[] | .tme_splash_times=0 | .need_splash_rotation=0 | .splash_rotation_num=0 | .need_show_ams_splash=0 | .operate_splash_show="") else . end | .ad_cache_list=[] | .disable_feature_splash=1 | .local_cache_pick=0'
 
 [Map Local]
 # ===== 虎牙直播 =====
@@ -323,6 +371,11 @@ http-response-jq ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.circle
 # 开屏广告
 ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.ads data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
+# ===== QQ音乐 =====
+^https?:\/\/y\.gtimg\.cn\/music\/common\/\/upload\/kg_ad/.*?\d{4}\.jpg data-type=tiny-gif status-code=200
+
+^https?:\/\/y\.gtimg\.cn\/music\/common\/upload\/targeted_ads data-type=tiny-gif status-code=200
+
 [Script]
 # ===== 微博 =====
 微博移除发现页广告 = type=http-response, pattern=^https?:\/\/m?api\.weibo\.c(n|om)\/2\/search\/(finder|container_timeline|container_discover)\?, script-path=https://raw.githubusercontent.com/fmz200/wool_scripts/ba0c19e22f5217f010d1e75f15ba74b95970f8ed/Scripts/weibo/weibo_ads.js, requires-body=true, timeout=60
@@ -374,4 +427,4 @@ http-response-jq ^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.circle
 同城页横幅广告 = type=http-response, pattern=^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.flow\.plat\.section, script-path=https://raw.githubusercontent.com/ishowshu/qx/27dab35d9f5939adaf9f54b6f1ae07f115fa5d68/script/goofish.js, requires-body=true
 
 [MITM]
-hostname = %APPEND% cdnfile1.msstatic.com, live-ads.huya.com, *.weibo.cn, *.weibo.com, weibo.com, overseas.weico.cc, acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, api.m.jd.com, wmapi.meituan.com, img.meituan.net, s3plus.meituan.net, flowplus.meituan.net, waimai-guide.ele.me, elemecdn.com, fuss10.elemecdn.com, cube.elemecdn.com, nr-op.elemecdn.com, ai.amap.com, m*.amap.com, amap-aos-info-nogw.amap.com, api.romielf.com, acs.m.goofish.com, g-acs.m.goofish.com
+hostname = %APPEND% cdnfile1.msstatic.com, live-ads.huya.com, *.weibo.cn, *.weibo.com, weibo.com, overseas.weico.cc, acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, api.m.jd.com, wmapi.meituan.com, img.meituan.net, s3plus.meituan.net, flowplus.meituan.net, waimai-guide.ele.me, elemecdn.com, fuss10.elemecdn.com, cube.elemecdn.com, nr-op.elemecdn.com, ai.amap.com, m*.amap.com, amap-aos-info-nogw.amap.com, api.romielf.com, acs.m.goofish.com, g-acs.m.goofish.com, y.gtimg.cn, music.y.qq.com
