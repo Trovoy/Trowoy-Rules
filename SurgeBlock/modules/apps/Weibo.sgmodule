@@ -52,8 +52,8 @@ http-response-jq ^https:\/\/api\.weibo\.cn\/2\/cardlist\? 'del(.items[] | select
 http-response-jq ^https?:\/\/weibointl\.api\.weibo\.cn\/portal\.php\?a=trends& 'del(.data.banner)'
 
 # 抓包补充（SurgeBlock）
-# 微博开屏是本地缓存的预加载广告，清缓存也不会删。放行预加载接口，把每条广告的投放时间改到 2040 年，App 用新数据覆盖缓存后就不再展示
-http-response-jq ^https:\/\/bootpreload\.uve\.weibo\.com\/v\d\/ad\/preload 'if (.ads|type)=="array" then .ads |= map(.start_date=2208960000 | .end_date=2209046399 | .begintime="2040-01-01 00:00:00" | .endtime="2040-01-01 23:59:59" | .displaytime=0 | .daily_display_cnt=0 | .total_display_cnt=0) else . end'
+# 微博开屏是本地缓存的预加载广告，清缓存也不会删。放行预加载接口，把每条广告和素材的投放时间（start_time/end_time）改到 2040 年，App 用新数据覆盖缓存后就不再展示
+http-response-jq ^https:\/\/bootpreload\.uve\.weibo\.com\/v\d\/ad\/preload 'if (.ads|type)=="array" then .ads |= map(.start_time=2208960000 | .end_time=2209046399 | if (.creatives|type)=="array" then .creatives |= map(.start_time=2208960000 | .end_time=2209046399) else . end) else . end'
 
 [Map Local]
 # 热门视频 | 热推荐
