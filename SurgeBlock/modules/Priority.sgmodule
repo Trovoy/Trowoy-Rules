@@ -1,5 +1,5 @@
 #!name=去广告·常用
-#!desc=常用 App 合集：虎牙直播、微博、淘宝、京东、美团、淘宝闪购（饿了么）、高德地图、每日赛车、闲鱼、QQ音乐
+#!desc=常用 App 合集：虎牙直播、微博、淘宝、京东、美团、淘宝闪购（饿了么）、高德地图、每日赛车、闲鱼、QQ音乐、Floating Clock
 #!category=SurgeBlock
 #!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
 #!date=2026-12-12 23:23:37
@@ -193,6 +193,24 @@ DOMAIN,xs.gdt.qq.com,REJECT
 # 广点通开屏素材 CDN 和腾讯音乐走 QUIC 的广告接口，上游都没拦
 DOMAIN-SUFFIX,gdtimg.com,REJECT
 DOMAIN,tmeadquic.y.qq.com,REJECT
+
+# ===== Floating Clock =====
+# 抓包补充（SurgeBlock）
+# Floating Clock 的聚合广告：穿山甲、Sigmob、倍孜、章鱼、推啊、1RTB、富媒、趣盟。App 自己的接口在 hzjuzhi.com，不受影响
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,sigmob.cn,REJECT
+DOMAIN-SUFFIX,beizi.biz,REJECT
+DOMAIN-SUFFIX,hubcloud.com.cn,REJECT
+DOMAIN-SUFFIX,1rtb.net,REJECT
+DOMAIN-SUFFIX,1rtb.com,REJECT
+DOMAIN-SUFFIX,zhangyuyidong.cn,REJECT
+DOMAIN-SUFFIX,tuia.cn,REJECT
+DOMAIN-SUFFIX,adn-plus.com.cn,REJECT
+DOMAIN-SUFFIX,richmob.cn,REJECT
+DOMAIN-SUFFIX,yunxish.com,REJECT
 
 [URL Rewrite]
 # ===== 虎牙直播 =====

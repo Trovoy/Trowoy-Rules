@@ -55,9 +55,10 @@
 | apps/ChinaMobile.sgmodule | 3 | 2 |
 | apps/ChinaUnicom.sgmodule | 7 | 2 |
 | apps/ChinaTelecom.sgmodule | 6 | 2 |
+| apps/FloatingClock.sgmodule | 14 | 0 |
 | apps/DailyRacing.sgmodule | 1 | 1 |
-| Priority.sgmodule | 257 | 27 |
-| All.sgmodule | 1000 | 157 |
+| Priority.sgmodule | 271 | 27 |
+| All.sgmodule | 1014 | 157 |
 | AdSDK.sgmodule | 1 | 3 |
 
 上游合集 MITM 主机数：971

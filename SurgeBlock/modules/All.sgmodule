@@ -1,5 +1,5 @@
 #!name=去广告·全部
-#!desc=51 个常用国内 App 合集。只用其中几个的话，装 apps/ 里的单独模块更省 MITM。
+#!desc=52 个常用国内 App 合集。只用其中几个的话，装 apps/ 里的单独模块更省 MITM。
 #!category=SurgeBlock
 #!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
 #!date=2026-12-12 23:23:37
@@ -635,6 +635,24 @@ DOMAIN,ad.21cn.com,REJECT
 DOMAIN,ad.k.21cn.com,REJECT
 DOMAIN,admarket.21cn.com,REJECT
 DOMAIN,adshows.21cn.com,REJECT
+
+# ===== Floating Clock =====
+# 抓包补充（SurgeBlock）
+# Floating Clock 的聚合广告：穿山甲、Sigmob、倍孜、章鱼、推啊、1RTB、富媒、趣盟。App 自己的接口在 hzjuzhi.com，不受影响
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,sigmob.cn,REJECT
+DOMAIN-SUFFIX,beizi.biz,REJECT
+DOMAIN-SUFFIX,hubcloud.com.cn,REJECT
+DOMAIN-SUFFIX,1rtb.net,REJECT
+DOMAIN-SUFFIX,1rtb.com,REJECT
+DOMAIN-SUFFIX,zhangyuyidong.cn,REJECT
+DOMAIN-SUFFIX,tuia.cn,REJECT
+DOMAIN-SUFFIX,adn-plus.com.cn,REJECT
+DOMAIN-SUFFIX,richmob.cn,REJECT
+DOMAIN-SUFFIX,yunxish.com,REJECT
 
 [Header Rewrite]
 # ===== 哔哩哔哩 =====
