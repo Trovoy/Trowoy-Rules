@@ -145,7 +145,19 @@
           "name": "QQ音乐",
           "sources": [
             "QQ音乐"
-          ]
+          ],
+          "extra": {
+            "Body Rewrite": [
+              "# QQ 音乐的开屏数据走 music.y.qq.com/maproxy/getInfo（上游只拦了 tmead 域名下的同名接口）。放行它，清空各广告位的广告列表和本地缓存清单，并打开 disable_feature_splash、把开屏次数 tme_splash_times 和轮播关掉，让 App 不再拿 WiFi 预加载的旧素材出开屏",
+              "http-response-jq ^https:\\/\\/music\\.y\\.qq\\.com\\/maproxy\\/getInfo 'if (.rpt_msg_pos_ad_info|type)==\"array\" then .rpt_msg_pos_ad_info |= map(.rpt_msg_ad_info=[] | .tme_splash_times=0 | .need_splash_rotation=0 | .splash_rotation_num=0 | .need_show_ams_splash=0 | .operate_splash_show=\"\") else . end | .ad_cache_list=[] | .disable_feature_splash=1 | .local_cache_pick=0'"
+            ],
+            "Rule": [
+              "# 广点通开屏素材 CDN 和腾讯音乐走 QUIC 的广告接口，上游都没拦",
+              "DOMAIN-SUFFIX,gdtimg.com,REJECT",
+              "DOMAIN,tmeadquic.y.qq.com,REJECT"
+            ]
+          },
+          "_extra_说明": "2026-12-17 抓包：getPbCompressAd 已拦，但 music.y.qq.com/maproxy/getInfo 返回开屏广告（pos 300746）和 ad_cache_list，App 照常展示。 冷启动时 adsmind.gdtimg.com 还在下开屏素材，tmeadquic.y.qq.com 走 QUIC 未被拦。"
         },
         {
           "id": "KugouMusic",
@@ -504,7 +516,8 @@
     "Eleme",
     "Amap",
     "DailyRacing",
-    "Xianyu"
+    "Xianyu",
+    "QQMusic"
   ],
   "_说明_priority": "用户最常用、广告最多的 App；会单独合成 Priority.sgmodule",
   "dropHosts": [

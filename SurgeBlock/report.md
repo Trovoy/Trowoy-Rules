@@ -19,7 +19,7 @@
 | apps/Youku.sgmodule | 35 | 3 |
 | apps/MangoTV.sgmodule | 42 | 1 |
 | apps/NeteaseMusic.sgmodule | 16 | 4 |
-| apps/QQMusic.sgmodule | 36 | 2 |
+| apps/QQMusic.sgmodule | 39 | 2 |
 | apps/KugouMusic.sgmodule | 55 | 0 |
 | apps/Ximalaya.sgmodule | 33 | 7 |
 | apps/Kuaishou.sgmodule | 13 | 8 |
@@ -56,8 +56,8 @@
 | apps/ChinaUnicom.sgmodule | 7 | 2 |
 | apps/ChinaTelecom.sgmodule | 6 | 2 |
 | apps/DailyRacing.sgmodule | 1 | 1 |
-| Priority.sgmodule | 218 | 25 |
-| All.sgmodule | 997 | 157 |
+| Priority.sgmodule | 257 | 27 |
+| All.sgmodule | 1000 | 157 |
 | AdSDK.sgmodule | 1 | 3 |
 
 上游合集 MITM 主机数：971
