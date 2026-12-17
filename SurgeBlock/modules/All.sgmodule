@@ -12,7 +12,6 @@ URL-REGEX,"^https?:\/\/api\.weibo\.cn\/2\/(push\/active|client\/addlog_batch|ad\
 URL-REGEX,"^https?:\/\/api-cloudim\.api\.weibo\.com\/v1\/log\/",REJECT-DROP
 # 微博开屏广告
 DOMAIN-SUFFIX,biz.weibo.com,REJECT
-DOMAIN,bootpreload.uve.weibo.com,REJECT
 # 其他广告
 DOMAIN-SUFFIX,fastimage.uve.weibo.com,REJECT
 DOMAIN-SUFFIX,adimg.vue.weibo.com,REJECT
@@ -375,6 +374,10 @@ DOMAIN-SUFFIX,ad.3.cn,REJECT
 DOMAIN-SUFFIX,jd.c-ptsp.com.cn,REJECT
 # 屏蔽DNS, REJECT
 DOMAIN,dns.jd.com,REJECT
+
+# 抓包补充（SurgeBlock）
+# 京东的开屏素材走 api.m.jd.com 上的私有长连接（非 HTTP），Surge 解不开。只拦这条非 HTTP 连接，App 会退回普通 HTTPS，首页照常，开屏素材不再下发。已缓存的开屏要在 京东→设置→清除本地缓存 后才消失。必须开着 MITM（api.m.jd.com 已在主机名里）
+AND,((DOMAIN,api.m.jd.com),(NOT,((URL-REGEX,"^https?:\/\/api\.m\.jd\.com\/")))),REJECT
 
 # ===== 美团 =====
 DOMAIN-SUFFIX,meituan.xn,REJECT
@@ -827,6 +830,10 @@ http-response-jq ^https:\/\/api\.weibo\.cn\/2\/cardlist\? 'del(.items[] | select
 # 微博轻享版banner广告
 http-response-jq ^https?:\/\/weibointl\.api\.weibo\.cn\/portal\.php\?a=trends& 'del(.data.banner)'
 
+# 抓包补充（SurgeBlock）
+# 微博开屏是本地缓存的预加载广告，清缓存也不会删。放行预加载接口，把每条广告的投放时间改到 2040 年，App 用新数据覆盖缓存后就不再展示
+http-response-jq ^https:\/\/bootpreload\.uve\.weibo\.com\/v\d\/ad\/preload 'if (.ads|type)=="array" then .ads |= map(.start_date=2208960000 | .end_date=2209046399 | .begintime="2040-01-01 00:00:00" | .endtime="2040-01-01 23:59:59" | .displaytime=0 | .daily_display_cnt=0 | .total_display_cnt=0) else . end'
+
 # ===== 知乎 =====
 http-response ^https:\/\/api\.zhihu\.com\/search\/recommend_query\/v2\? "recommend_queries":\{.+\} "recommend_queries":{}
 
@@ -917,7 +924,6 @@ http-response-jq ^https?:\/\/api\.romielf\.com\/index\/advert_v3 '.data.advertis
 
 # 开屏广告
 ^https?:\/\/bootrealtime\.uve\.weibo\.com\/v\d\/ad\/realtime data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-^https?:\/\/bootpreload\.uve\.weibo\.com\/v\d\/ad\/preload data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 # 微博长文章推广
 ^https:\/\/card\.weibo\.com\/article\/m\/aj\/(reward|uvead)\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"

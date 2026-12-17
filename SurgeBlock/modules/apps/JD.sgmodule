@@ -22,6 +22,10 @@ DOMAIN-SUFFIX,jd.c-ptsp.com.cn,REJECT
 # 屏蔽DNS, REJECT
 DOMAIN,dns.jd.com,REJECT
 
+# 抓包补充（SurgeBlock）
+# 京东的开屏素材走 api.m.jd.com 上的私有长连接（非 HTTP），Surge 解不开。只拦这条非 HTTP 连接，App 会退回普通 HTTPS，首页照常，开屏素材不再下发。已缓存的开屏要在 京东→设置→清除本地缓存 后才消失。必须开着 MITM（api.m.jd.com 已在主机名里）
+AND,((DOMAIN,api.m.jd.com),(NOT,((URL-REGEX,"^https?:\/\/api\.m\.jd\.com\/")))),REJECT
+
 [URL Rewrite]
 # 禁京东直播小窗
 ^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=getWidgetV1052 - reject

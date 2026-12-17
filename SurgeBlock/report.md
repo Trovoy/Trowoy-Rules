@@ -5,7 +5,7 @@
 
 | 文件 | 规则行 | MITM 主机 |
 |---|---|---|
-| apps/Weibo.sgmodule | 68 | 4 |
+| apps/Weibo.sgmodule | 67 | 4 |
 | apps/Xiaohongshu.sgmodule | 24 | 10 |
 | apps/Zhihu.sgmodule | 42 | 6 |
 | apps/Douban.sgmodule | 7 | 1 |
@@ -26,7 +26,7 @@
 | apps/Douyin.sgmodule | 2 | 0 |
 | apps/Taobao.sgmodule | 43 | 3 |
 | apps/Xianyu.sgmodule | 24 | 2 |
-| apps/JD.sgmodule | 16 | 1 |
+| apps/JD.sgmodule | 17 | 1 |
 | apps/Pinduoduo.sgmodule | 3 | 3 |
 | apps/Meituan.sgmodule | 17 | 4 |
 | apps/Dianping.sgmodule | 20 | 10 |
@@ -56,7 +56,7 @@
 | apps/ChinaUnicom.sgmodule | 7 | 2 |
 | apps/ChinaTelecom.sgmodule | 6 | 2 |
 | apps/DailyRacing.sgmodule | 1 | 1 |
-| Priority.sgmodule | 195 | 24 |
+| Priority.sgmodule | 219 | 26 |
 | All.sgmodule | 998 | 158 |
 | AdSDK.sgmodule | 1 | 3 |
 
@@ -67,8 +67,10 @@
 
 无
 
-## 按策略删掉的规则（20）
+## 按策略删掉的规则（22）
 
+- 微博｜DOMAIN,bootpreload.uve.weibo.com,REJECT｜微博开屏预加载：上游直接返回 {} 或拒绝，App 收不到新数据就一直用本地缓存的旧开屏（抓包见 expose-monitor api=preload）。改为放行，在 Weibo 的 extra 里把每条广告的投放时间改到 2040 年
+- 微博｜^https?:\/\/bootpreload\.uve\.weibo\.com\/v\d\/ad\/preload data-type=text data="{}" status-code=200 header="Content-Type:application/json"｜微博开屏预加载：上游直接返回 {} 或拒绝，App 收不到新数据就一直用本地缓存的旧开屏（抓包见 expose-monitor api=preload）。改为放行，在 Weibo 的 extra 里把每条广告的投放时间改到 2040 年
 - 知乎｜USER-AGENT,"AVOS*",REJECT｜按 UA 全局拒绝，会误伤同 SDK 的其他 App（如 AVOS* 是 LeanCloud SDK）
 - 知乎｜IP-CIDR,118.89.204.198/32,REJECT,no-resolve｜按 IP 拒绝，CDN/云服务器 IP 会复用，误伤面不可控
 - 知乎｜IP-CIDR6,2402:4e00:1200:ed00:0:9089:6dac:96b6/128,REJECT,no-resolve｜按 IP 拒绝，CDN/云服务器 IP 会复用，误伤面不可控
