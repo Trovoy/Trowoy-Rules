@@ -663,7 +663,6 @@ http-response ^https:\/\/grpc\.biliapi\.net\/bilibili\.app\.(interface\.v1\.(Tee
 ^https?:\/\/pb\d\.pstatp.com\/origin - reject
 
 # ===== 虎牙直播 =====
-^https?:\/\/cdn\.wup\.huya\.com\/launch\/queryHttpDns$ - reject
 ^https?:\/\/business\.msstatic\.com\/advertiser\/material - reject
 
 # ===== 芒果TV =====

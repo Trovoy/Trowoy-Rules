@@ -17,6 +17,10 @@
     {
       "pattern": "bootpreload",
       "reason": "微博开屏预加载：上游直接返回 {} 或拒绝，App 收不到新数据就一直用本地缓存的旧开屏（抓包见 expose-monitor api=preload）。改为放行，在 Weibo 的 extra 里把每条广告的投放时间改到 2040 年"
+    },
+    {
+      "pattern": "queryHttpDns",
+      "reason": "拦掉虎牙的 HttpDNS 后，App 拿不到结果会疯狂重试（Surge 警告每秒 300 多个请求），既耗电又不影响开屏"
     }
   ],
   "groups": [

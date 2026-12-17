@@ -13,7 +13,7 @@
 | apps/Tieba.sgmodule | 2 | 0 |
 | apps/Toutiao.sgmodule | 23 | 0 |
 | apps/WeChat.sgmodule | 2 | 1 |
-| apps/Huya.sgmodule | 11 | 2 |
+| apps/Huya.sgmodule | 10 | 2 |
 | apps/Bilibili.sgmodule | 27 | 5 |
 | apps/iQIYI.sgmodule | 56 | 2 |
 | apps/Youku.sgmodule | 35 | 3 |
@@ -56,8 +56,8 @@
 | apps/ChinaUnicom.sgmodule | 7 | 2 |
 | apps/ChinaTelecom.sgmodule | 6 | 2 |
 | apps/DailyRacing.sgmodule | 1 | 1 |
-| Priority.sgmodule | 219 | 25 |
-| All.sgmodule | 998 | 157 |
+| Priority.sgmodule | 218 | 25 |
+| All.sgmodule | 997 | 157 |
 | AdSDK.sgmodule | 1 | 3 |
 
 上游合集 MITM 主机数：971
@@ -67,7 +67,7 @@
 
 无
 
-## 按策略删掉的规则（23）
+## 按策略删掉的规则（24）
 
 - 微博｜DOMAIN,bootpreload.uve.weibo.com,REJECT｜微博开屏预加载：上游直接返回 {} 或拒绝，App 收不到新数据就一直用本地缓存的旧开屏（抓包见 expose-monitor api=preload）。改为放行，在 Weibo 的 extra 里把每条广告的投放时间改到 2040 年
 - 微博｜^https?:\/\/bootpreload\.uve\.weibo\.com\/v\d\/ad\/preload data-type=text data="{}" status-code=200 header="Content-Type:application/json"｜微博开屏预加载：上游直接返回 {} 或拒绝，App 收不到新数据就一直用本地缓存的旧开屏（抓包见 expose-monitor api=preload）。改为放行，在 Weibo 的 extra 里把每条广告的投放时间改到 2040 年
@@ -78,6 +78,7 @@
 - 知乎｜IP-CIDR,118.89.204.198/32,REJECT,no-resolve｜按 IP 拒绝，CDN/云服务器 IP 会复用，误伤面不可控
 - 知乎｜IP-CIDR6,2402:4e00:1200:ed00:0:9089:6dac:96b6/128,REJECT,no-resolve｜按 IP 拒绝，CDN/云服务器 IP 会复用，误伤面不可控
 - 百度贴吧｜IP-CIDR,180.76.76.200/32,REJECT,no-resolve｜按 IP 拒绝，CDN/云服务器 IP 会复用，误伤面不可控
+- 虎牙直播｜^https?:\/\/cdn\.wup\.huya\.com\/launch\/queryHttpDns$ - reject｜拦掉虎牙的 HttpDNS 后，App 拿不到结果会疯狂重试（Surge 警告每秒 300 多个请求），既耗电又不影响开屏
 - 虎牙直播｜MITM 主机 cdn.wup.huya.com｜虎牙对这个域名做了证书锁定，MITM 必失败，App 会不停重试，Surge 一直报 TLS 握手失败。要拦的 /launch/queryHttpDns 走的是 http，不需要 MITM
 - 爱奇艺｜IP-CIDR,203.107.63.154/32,REJECT,no-resolve｜按 IP 拒绝，CDN/云服务器 IP 会复用，误伤面不可控
 - 爱奇艺｜IP-CIDR,101.227.97.240/32,REJECT,no-resolve｜按 IP 拒绝，CDN/云服务器 IP 会复用，误伤面不可控
@@ -101,7 +102,7 @@
 
 - 菜鸟裹裹：guide-acs.m.taobao.com（规则 ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads）
 
-## 规则找不到对应 MITM 主机（不会生效，需抓包确认）（14）
+## 规则找不到对应 MITM 主机（不会生效，需抓包确认）（13）
 
 - 微博｜^https?:\/\/(sdk|wb)app\.uve\.weibo\.com(/interface/sdk/sdkad.php|/wbapplua/wbpullad.lua)
 - 知乎｜^https:\/\/zhstatic\.zhihu\.com\/brand-ad
@@ -109,7 +110,6 @@
 - 豆瓣｜^https?:\/\/frodo\.douban\.com\/api\/v2\/movie\/banner
 - 今日头条｜^https?:\/\/p\d\.pstatp.com\/origin
 - 今日头条｜^https?:\/\/pb\d\.pstatp.com\/origin
-- 虎牙直播｜^https?:\/\/cdn\.wup\.huya\.com\/launch\/queryHttpDns$
 - 芒果TV｜^https?:\/\/[\d\.]+:\d{5}\/\?cmd=indexes
 - 喜马拉雅｜^https:\/\/(live|livewsa)\.ximalaya\.com\/lamia\/v1\/subscribe\/status$
 - 美团｜^http:\/\/59\.82\.113\.10\/amdc\/mobileDispatch\?appkey=213807&
