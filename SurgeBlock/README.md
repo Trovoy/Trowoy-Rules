@@ -1,5 +1,7 @@
 # SurgeBlock
 
+简体中文 | [English](README.en.md)
+
 国内常用 App 去开屏、弹窗、信息流广告的 Surge 模块。规则取自 [fmz200/wool_scripts](https://github.com/fmz200/wool_scripts) 的 `blockAds.module`（730 个 App 的大合集），由 `build.mjs` 按 App 拆分，并做了清理。
 
 ## 装哪个
@@ -9,13 +11,13 @@
 | `modules/Priority.sgmodule` | 先装这个。虎牙、微博、淘宝、京东、美团、淘宝闪购（饿了么）、高德、每日赛车、闲鱼、QQ音乐、Floating Clock |
 | `modules/AdSDK.sgmodule` | 穿山甲、优量汇、快手联盟的广告 SDK。没单独适配的小游戏和工具类 App，开屏多半来自这里 |
 | `modules/apps/*.sgmodule` | 单个 App，用到哪个装哪个。每日赛车（`DailyRacing`）已并入「常用」，装了「常用」就不用再装它 |
-| `modules/All.sgmodule` | 50 个 App 全装。MITM 主机多，一般不推荐 |
+| `modules/All.sgmodule` | 52 个 App 全装。MITM 主机多，一般不推荐 |
 
 只装用得到的模块。Surge 要解密的主机越少越省电，也越少碰到证书固定导致的断网。
 
 ## 和上游比改了什么
 
-- **按 App 拆开。** 上游一个模块要解密 971 个主机，这里装「常用」只解密 21 个。
+- **按 App 拆开。** 上游一个模块要解密 971 个主机，这里装「常用」只解密 27 个。
 - **删掉误伤面大的规则。** 例如知乎块里的 `USER-AGENT,"AVOS*",REJECT`，它会拦掉所有用 LeanCloud SDK 的 App。另外删了按单个 IP 拒绝的规则。
 - **校对 MITM 主机名：**
   - 补上漏掉的主机。上游美团开屏规则的主机 `wmapi.meituan.com` 没有声明，规则从来没生效过。

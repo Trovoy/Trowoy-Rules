@@ -14,4 +14,4 @@
 航旅纵横 = type=http-response, pattern=^http?:\/\/(114\.115\.217\.129)|(home\.umetrip\.com)\/gateway\/api\/umetrip\/native$, script-path=https://raw.githubusercontent.com/fmz200/wool_scripts/ba0c19e22f5217f010d1e75f15ba74b95970f8ed/Scripts/umetrip/umetrip_ads.js, requires-body=true, timeout=60
 
 [MITM]
-hostname = %APPEND% home.umetrip.com, discardrp.umetrip.com, startup.umetrip.com, oss.umetrip.com
+hostname = %APPEND% home.umetrip.com, oss.umetrip.com

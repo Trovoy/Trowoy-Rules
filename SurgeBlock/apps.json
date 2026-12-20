@@ -21,6 +21,10 @@
     {
       "pattern": "queryHttpDns",
       "reason": "拦掉虎牙的 HttpDNS 后，App 拿不到结果会疯狂重试（Surge 警告每秒 300 多个请求），既耗电又不影响开屏"
+    },
+    {
+      "pattern": "^DOMAIN-KEYWORD,m\\.suning\\.com,",
+      "reason": "今日头条块里的苏宁关键字拒绝规则会误伤正常访问苏宁易购移动站"
     }
   ],
   "groups": [

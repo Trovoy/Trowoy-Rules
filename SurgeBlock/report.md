@@ -10,8 +10,8 @@
 | apps/Zhihu.sgmodule | 42 | 6 |
 | apps/Douban.sgmodule | 7 | 1 |
 | apps/Coolapk.sgmodule | 4 | 2 |
-| apps/Tieba.sgmodule | 2 | 0 |
-| apps/Toutiao.sgmodule | 23 | 0 |
+| apps/Tieba.sgmodule | 2 | 1 |
+| apps/Toutiao.sgmodule | 22 | 1 |
 | apps/WeChat.sgmodule | 2 | 1 |
 | apps/Huya.sgmodule | 10 | 2 |
 | apps/Bilibili.sgmodule | 27 | 5 |
@@ -44,7 +44,7 @@
 | apps/Ctrip.sgmodule | 4 | 3 |
 | apps/Fliggy.sgmodule | 4 | 2 |
 | apps/12306.sgmodule | 1 | 1 |
-| apps/Umetrip.sgmodule | 3 | 4 |
+| apps/Umetrip.sgmodule | 3 | 2 |
 | apps/Baidu.sgmodule | 162 | 9 |
 | apps/BaiduNetdisk.sgmodule | 17 | 7 |
 | apps/Quark.sgmodule | 1 | 2 |
@@ -58,7 +58,7 @@
 | apps/FloatingClock.sgmodule | 14 | 0 |
 | apps/DailyRacing.sgmodule | 1 | 1 |
 | Priority.sgmodule | 271 | 27 |
-| All.sgmodule | 1014 | 157 |
+| All.sgmodule | 1013 | 157 |
 | AdSDK.sgmodule | 1 | 3 |
 
 上游合集 MITM 主机数：971
@@ -68,7 +68,7 @@
 
 无
 
-## 按策略删掉的规则（24）
+## 按策略删掉的规则（25）
 
 - 微博｜DOMAIN,bootpreload.uve.weibo.com,REJECT｜微博开屏预加载：上游直接返回 {} 或拒绝，App 收不到新数据就一直用本地缓存的旧开屏（抓包见 expose-monitor api=preload）。改为放行，在 Weibo 的 extra 里把每条广告的投放时间改到 2040 年
 - 微博｜^https?:\/\/bootpreload\.uve\.weibo\.com\/v\d\/ad\/preload data-type=text data="{}" status-code=200 header="Content-Type:application/json"｜微博开屏预加载：上游直接返回 {} 或拒绝，App 收不到新数据就一直用本地缓存的旧开屏（抓包见 expose-monitor api=preload）。改为放行，在 Weibo 的 extra 里把每条广告的投放时间改到 2040 年
@@ -79,6 +79,7 @@
 - 知乎｜IP-CIDR,118.89.204.198/32,REJECT,no-resolve｜按 IP 拒绝，CDN/云服务器 IP 会复用，误伤面不可控
 - 知乎｜IP-CIDR6,2402:4e00:1200:ed00:0:9089:6dac:96b6/128,REJECT,no-resolve｜按 IP 拒绝，CDN/云服务器 IP 会复用，误伤面不可控
 - 百度贴吧｜IP-CIDR,180.76.76.200/32,REJECT,no-resolve｜按 IP 拒绝，CDN/云服务器 IP 会复用，误伤面不可控
+- 今日头条｜DOMAIN-KEYWORD,m.suning.com,REJECT｜今日头条块里的苏宁关键字拒绝规则会误伤正常访问苏宁易购移动站
 - 虎牙直播｜^https?:\/\/cdn\.wup\.huya\.com\/launch\/queryHttpDns$ - reject｜拦掉虎牙的 HttpDNS 后，App 拿不到结果会疯狂重试（Surge 警告每秒 300 多个请求），既耗电又不影响开屏
 - 虎牙直播｜MITM 主机 cdn.wup.huya.com｜虎牙对这个域名做了证书锁定，MITM 必失败，App 会不停重试，Surge 一直报 TLS 握手失败。要拦的 /launch/queryHttpDns 走的是 http，不需要 MITM
 - 爱奇艺｜IP-CIDR,203.107.63.154/32,REJECT,no-resolve｜按 IP 拒绝，CDN/云服务器 IP 会复用，误伤面不可控
@@ -103,27 +104,20 @@
 
 - 菜鸟裹裹：guide-acs.m.taobao.com（规则 ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads）
 
-## 规则找不到对应 MITM 主机（不会生效，需抓包确认）（13）
+## 规则找不到对应 MITM 主机（不会生效，需抓包确认）（6）
 
-- 微博｜^https?:\/\/(sdk|wb)app\.uve\.weibo\.com(/interface/sdk/sdkad.php|/wbapplua/wbpullad.lua)
 - 知乎｜^https:\/\/zhstatic\.zhihu\.com\/brand-ad
 - 豆瓣｜^https?:\/\/img\d\.doubanio\.com\/view\/dale-online\/dale_ad\/
 - 豆瓣｜^https?:\/\/frodo\.douban\.com\/api\/v2\/movie\/banner
-- 今日头条｜^https?:\/\/p\d\.pstatp.com\/origin
-- 今日头条｜^https?:\/\/pb\d\.pstatp.com\/origin
-- 芒果TV｜^https?:\/\/[\d\.]+:\d{5}\/\?cmd=indexes
 - 喜马拉雅｜^https:\/\/(live|livewsa)\.ximalaya\.com\/lamia\/v1\/subscribe\/status$
-- 美团｜^http:\/\/59\.82\.113\.10\/amdc\/mobileDispatch\?appkey=213807&
-- 滴滴出行｜^https?:\/\/daijia\.kuaidadi\.com:443\/gateway
 - 百度｜^https?:\/\/log.+?baidu\.com
 - 百度｜^https?:\/\/t\d{2}\.baidu\.com
-- 广告联盟 SDK（穿山甲/优量汇/快手联盟）｜^https:\/\/(api-access\.pangolin-sdk-toutiao\.com\/api\/ad\/union\/sdk\/get_ads|open\.e\.kuaishou\.com\/rest\/e\/v3\/open\/univ$|mi\.gdt\.qq\.com\/gdt_mview\.fcg\?)
 
 ## 声明了但没有任何规则用到的 MITM 主机（已剔除，减少解密）（4）
 
-- 百度贴吧：tiebac.baidu.com
-- 今日头条：p*.pstatp.com
 - 喜马拉雅：gslbali.ximalaya.com
+- 航旅纵横：discardrp.umetrip.com
+- 航旅纵横：startup.umetrip.com
 - WPS：mobile-pic.cache.iciba.com
 
 ## 已被 REJECT 整个拦掉、无需解密的主机（已剔除）（9）
@@ -142,13 +136,22 @@
 
 无
 
-## 宽泛模式（按 IP 或任意域名匹配，只在已解密的主机上生效，未据此增删主机）（5）
+## 宽泛模式（按 IP 或任意域名匹配，只在已解密的主机上生效，未据此增删主机）（6）
 
 - 爱奇艺｜^https?:\/\/[\d\.]+\/3f1\/cards\.iqiyi\.com\/(views_home\/3\.0\/qy_home|waterfall\/3\.0\/feed)\?
+- 芒果TV｜^https?:\/\/[\d\.]+:\d{5}\/\?cmd=indexes
 - 芒果TV｜^https?:\/\/[\d\.]+\/odin\/c1\/(channel\/ads|skin\/config)\?
 - QQ音乐｜^https?:\/\/.+?\/music\/common\/upload\/t_splash_info\/
 - QQ音乐｜^https?:\/\/((25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)\/music\/common\/upload\/t_splash_info\/
 - 中国联通｜^https?:\/\/[^(apple|10010)]+\.(com|cn)\/(a|A)d(s|v)?(\/|\.js)
+
+## 未展开的脚本模板参数（上游遗留占位符）（5）
+
+- 百度贴吧｜贴吧proto｜per_filter_video_thread
+- 哔哩哔哩｜bilibili.airborne｜logLevel
+- 哔哩哔哩｜bilibili.request｜logLevel
+- 哔哩哔哩｜bilibili.protobuf｜sponsorBlock, logLevel
+- 网易云音乐｜NetEaseCloudMusic_tab｜MY, DT, FX
 
 ## 第三方脚本（33，已固定到具体提交）
 

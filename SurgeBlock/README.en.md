@@ -8,16 +8,16 @@ Surge modules that remove splash, pop-up and feed ads from popular Chinese apps.
 
 | File | Contents |
 |---|---|
-| `modules/Priority.sgmodule` | Start here. Huya, Weibo, Taobao, JD, Meituan, Taobao Shangou (Ele.me), Amap and Daily Racing |
+| `modules/Priority.sgmodule` | Start here. Huya, Weibo, Taobao, JD, Meituan, Taobao Shangou (Ele.me), Amap, Daily Racing, Xianyu, QQ Music, Floating Clock |
 | `modules/AdSDK.sgmodule` | Ad SDKs from Pangle, Tencent GDT and Kuaishou Union. Small games and utilities without a dedicated module usually get their splash ads from these. Rewarded videos in some apps stop working |
 | `modules/apps/*.sgmodule` | One app each; install only what you use. Daily Racing (`DailyRacing`) is already in Priority |
-| `modules/All.sgmodule` | All 51 apps. Many MITM hosts; not generally recommended |
+| `modules/All.sgmodule` | All 52 apps. Many MITM hosts; not generally recommended |
 
 Install only the modules you need. The fewer hosts Surge decrypts, the less battery it uses and the fewer connections break on certificate pinning.
 
 ## Changes from upstream
 
-- **Split per app.** The upstream module decrypts 971 hosts; Priority decrypts 24.
+- **Split per app.** The upstream module decrypts 971 hosts; Priority decrypts 27.
 - **Removed rules with wide collateral damage**, such as `USER-AGENT,"AVOS*",REJECT` in the Zhihu block, which blocks every app using the LeanCloud SDK, and rules that reject single IP addresses.
 - **Checked MITM hostnames:**
   - Added missing hosts. The upstream Meituan splash rule never worked because `wmapi.meituan.com` was not declared.
@@ -45,6 +45,11 @@ Rules missing upstream, or upstream rules that no longer work, are added under `
 | Daily Racing | Splash ad (clears the splash slot returned by `advert_v3`) | The first cold start may still show one from the cached slot; it is gone from the second launch. Rewarded videos are unaffected |
 | Taobao Shangou (Ele.me) | Splash material list | Splash material normally uses Alibaba's own persistent connection, which Surge cannot decrypt. The module blocks non-HTTP connections to `waimai-guide.ele.me` so the app falls back to HTTPS, which is then rewritten. **MITM must stay on**, or the Shangou home page will not load. Cached splash images go away when the app next fetches material, or after a reinstall |
 | Amap | "Me" tab: shortcut area (orders, favorites, etc.), promo cards, creator tasks, recommendations, friend activity. Home: ride-hailing, weather, carpool, rankings and feed below frequent places | Amap also uses Alibaba's private persistent connection. The module blocks its dispatch request, but if the app already has a connection address, **reinstall Amap once** to make it switch to HTTPS. "Explore local" and "Network unavailable" at the bottom of Home are built-in fallback screens that data rewriting cannot remove; the module clears the "more pages" flag so the app stops spinning |
+| JD | Splash ads | Splash assets are delivered over a private persistent connection on `api.m.jd.com`. The module blocks only that non-HTTP connection so the app falls back to HTTPS while the home feed works normally. **MITM must stay on**. Clear cached splash ads via JD → Settings → Clear local cache |
+| Weibo | Splash ads | Weibo splash ads come from locally cached preload data that clearing cache inside the app does not delete. Returning an empty response upstream leaves the app reusing old cache. The module lets preload pass, shifts each ad's schedule to 2040, and sets the splash interval to one year. The first cold launch after install may still show one; none after that |
+| Huya | Stops Surge warnings; splash ads cannot be removed | Upstream enables MITM on `cdn.wup.huya.com` and blocks its HttpDNS endpoint. Because Huya pins that domain, the app retries hundreds of times per second and triggers constant Surge warnings. Both are removed here. Splash ads are Huya's own, delivered via the cert-pinned primary channel `wswup.cdn.huya.com` (direct IP) and cached locally; no way to block them without breaking live streams |
+| QQ Music | Third-party advertiser splash ads (Wi-Fi preloaded) | Splash data comes from `music.y.qq.com/maproxy/getInfo` (upstream only blocks the `tmead` host). The module clears its ad lists and cache manifest and disables splash, plus blocks GDT asset CDN `gdtimg.com` and QUIC endpoint `tmeadquic.y.qq.com`. Reinstall QQ Music once to clear previously downloaded splash assets; new ad videos (`adsmind.gdtimg.com`) are blocked afterwards |
+| Floating Clock | Splash ads from aggregated ad-network bidding | On launch the app requests ads simultaneously from Pangle, Sigmob, Beizi, Zhangyu, Tuia, 1RTB, Richmob, and Qumeng. Blocking those ad domains leaves the app's own API (`hzjuzhi.com`) working normally; in-app rewarded videos are blocked as well |
 
 ## Updating rules
 

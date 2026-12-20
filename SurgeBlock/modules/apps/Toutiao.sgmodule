@@ -10,7 +10,6 @@ DOMAIN-KEYWORD,clk.gentags.net,REJECT
 DOMAIN-KEYWORD,dm.pstatp.com,REJECT
 DOMAIN-KEYWORD,dm.bytedance.com,REJECT
 DOMAIN-KEYWORD,uop.umeng.com,REJECT
-DOMAIN-KEYWORD,m.suning.com,REJECT
 DOMAIN-KEYWORD,adshare.toutiao.com,REJECT
 DOMAIN-KEYWORD,tunion-api.m.taobao.com,REJECT
 DOMAIN-KEYWORD,s1.pstatp.com,REJECT
@@ -32,3 +31,6 @@ DOMAIN-SUFFIX,s3a.pstatp.com,REJECT
 # 感谢【Jörgen Frecht】分享
 ^https?:\/\/p\d\.pstatp.com\/origin - reject
 ^https?:\/\/pb\d\.pstatp.com\/origin - reject
+
+[MITM]
+hostname = %APPEND% p*.pstatp.com

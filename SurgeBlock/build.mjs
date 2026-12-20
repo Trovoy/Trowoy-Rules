@@ -12,7 +12,7 @@ const UP_FILE = path.join(ROOT, "upstream", "blockAds.module");
 const PIN_FILE = path.join(ROOT, "pins.json");
 const OUT = path.join(ROOT, "modules");
 const SECTIONS = ["General", "Rule", "Header Rewrite", "URL Rewrite", "Body Rewrite", "Map Local", "Script"];
-const report = { dropped: [], dedup: 0, deadRules: [], addedHosts: [], unusedHosts: [], badHosts: [], badRegex: [], missing: [], broad: [], rejectedHosts: [], scripts: new Map() };
+const report = { dropped: [], dedup: 0, deadRules: [], addedHosts: [], unusedHosts: [], badHosts: [], badRegex: [], missing: [], broad: [], rejectedHosts: [], templateArgs: [], scripts: new Map() };
 
 // ---------- 下载 ----------
 async function fetchText(url, headers = {}) {
@@ -50,46 +50,132 @@ function splitHosts(s) { return s.split(",").map(x => x.trim()).filter(Boolean);
 // ---------- 主机名与 URL 模式 ----------
 const HOST_OK = /^-?[a-z0-9*?]([a-z0-9*?.-]*[a-z0-9*?])?(:\d+)?$/i;
 function validHost(h) { return HOST_OK.test(h) && h.replace(/^-/, "").includes("."); }
-function sampleHost(h) { return h.replace(/^-/, "").replace(/:\d+$/, "").replace(/\*/g, "a").replace(/\?/g, "1"); }
-
-// 取出规则行里的 URL 正则
-function urlPattern(sectionName, line) {
-  const t = line.trim();
-  if (!t || t.startsWith("#")) return null;
-  if (sectionName === "URL Rewrite" || sectionName === "Map Local") return t.split(/\s+/)[0];
-  if (sectionName === "Body Rewrite" || sectionName === "Header Rewrite") return t.split(/\s+/)[1];
-  if (sectionName === "Script") { const m = t.match(/pattern=([^,]+)/); return m ? m[1].trim() : null; }
-  return null;
+function sampleHosts(h) {
+  const base = h.replace(/^-/, "").replace(/:\d+$/, "");
+  if (!/[*?]/.test(base)) return [base, `${base}:443`];
+  const set = new Set();
+  for (const [star, qm] of [["a", "1"], ["1", "1"], ["b1", "a"]]) {
+    const s = base.replace(/\*/g, star).replace(/\?/g, qm);
+    set.add(s);
+    set.add(`${s}:443`);
+  }
+  return [...set];
 }
-// 从 URL 正则里切出主机部分（"//" 之后、括号深度为 0 的第一个 "/" 之前）
-function hostPart(re) {
-  const s = re.replace(/^\^/, "");
-  const m = s.match(/^https?\??(?:s\?)?:(?:\\\/|\/){2}/) || s.match(/^\(\?:https?\)\??:(?:\\\/|\/){2}/) || s.match(/^https?\??:\\?\/\\?\//);
-  if (!m) return null;
-  let rest = s.slice(m[0].length), depth = 0, out = "";
+
+// 取出规则行里的 URL 正则（含 [Rule] 里的 URL-REGEX）
+function urlPatterns(sectionName, line) {
+  const t = line.trim();
+  if (!t || t.startsWith("#")) return [];
+  if (sectionName === "Rule") {
+    const out = [];
+    for (const m of t.matchAll(/URL-REGEX,\s*(?:"([^"]+)"|([^,)\s]+))/gi)) out.push(m[1] ?? m[2]);
+    return out;
+  }
+  if (sectionName === "URL Rewrite" || sectionName === "Map Local") return [t.split(/\s+/)[0]];
+  if (sectionName === "Body Rewrite" || sectionName === "Header Rewrite") {
+    const p = t.split(/\s+/)[1];
+    return p ? [p] : [];
+  }
+  if (sectionName === "Script") {
+    const m = t.match(/pattern=(?:"([^"]+)"|(.+?)(?=,\s*(?:script-path|requires-body|binary-body-mode|max-size|timeout|debug|argument|cronexp)=|$))/);
+    return m ? [(m[1] ?? m[2]).trim()] : [];
+  }
+  return [];
+}
+function findMatchingParen(s, openIdx) {
+  let d = 0;
+  for (let i = openIdx; i < s.length; i++) {
+    if (s[i] === "\\") { i++; continue; }
+    if (s[i] === "(") d++;
+    else if (s[i] === ")") { d--; if (d === 0) return i; }
+  }
+  return -1;
+}
+function splitTopLevel(s) {
+  const parts = [];
+  let d = 0, start = 0;
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === "\\") { i++; continue; }
+    if (s[i] === "(") d++;
+    else if (s[i] === ")") d--;
+    else if (s[i] === "|" && d === 0) { parts.push(s.slice(start, i)); start = i + 1; }
+  }
+  parts.push(s.slice(start));
+  return parts;
+}
+// 从协议后的剩余正则里切出主机部分（支持开头多域名带路径分组，如 (a.com/x|b.com/y)，也支持紧贴域名的 (/path|...)）
+function hostPartsFromRest(rest) {
+  if (rest.startsWith("(")) {
+    const end = findMatchingParen(rest, 0);
+    if (end > 0) {
+      const inner = rest.slice(1, end).replace(/^\?:/, "");
+      const tail = rest.slice(end + 1);
+      const alts = splitTopLevel(inner);
+      if (alts.length > 1 && alts.some(a => /(?:\\\/|\/)/.test(a))) {
+        return alts.flatMap(a => hostPartsFromRest(a + tail));
+      }
+    }
+  }
+  let depth = 0, out = "";
   for (let i = 0; i < rest.length; i++) {
     const c = rest[i];
-    if (c === "\\" && rest[i + 1] === "/" && depth === 0) break;
+    if (depth === 0) {
+      if (c === "\\" && (rest[i + 1] === "/" || rest[i + 1] === "?")) break;
+      if (c === "/" || c === "$") break;
+      if (c === "(" && /^\((?:\?:)?(?:\\\/|\/)/.test(rest.slice(i))) break;
+    }
     if (c === "\\") { out += c + (rest[i + 1] ?? ""); i++; continue; }
     if (c === "(") depth++;
     if (c === ")") depth--;
-    if ((c === "/" || c === "$") && depth === 0) break;
     out += c;
   }
-  return out;
+  return out ? [out] : [];
+}
+// 从 URL 正则里提取需要 MITM 的 HTTPS 主机正则列表；纯 http:// 不需要 MITM
+function extractHttpsHostParts(re) {
+  const branches = splitTopLevel(re);
+  if (branches.length > 1) {
+    const parts = [];
+    let anyHttps = false;
+    for (const b of branches) {
+      const r = extractHttpsHostParts(b);
+      if (r.https) {
+        anyHttps = true;
+        if (r.parts) parts.push(...r.parts);
+      }
+    }
+    return { https: anyHttps, parts: parts.length ? parts : (anyHttps ? null : []) };
+  }
+  const hadAnchor = re.startsWith("^");
+  const s = re.replace(/^\^/, "");
+  // 兼容协议拆进分组的写法，例如 ^http(s:\/\/tiebac|:\/\/c\.tieba)\.baidu\.com\/...
+  if (s.startsWith("http(")) {
+    const end = findMatchingParen(s, 4);
+    if (end > 4) {
+      const inner = s.slice(5, end).replace(/^\?:/, "");
+      const tail = s.slice(end + 1);
+      const alts = splitTopLevel(inner);
+      if (alts.some(a => /^s?\??:(?:\\\/|\/){2}/.test(a))) {
+        const parts = [];
+        for (const a of alts) {
+          const sm = a.match(/^s\??:(?:\\\/|\/){2}/);
+          if (sm) parts.push(...hostPartsFromRest(a.slice(sm[0].length) + tail));
+        }
+        return { https: parts.length > 0, parts };
+      }
+    }
+  }
+  if (/^http\??:(?:\\\/|\/){2}/.test(s)) return { https: false, parts: [] };
+  const m = s.match(/^(?:https\??|http\(\?:s\)\??|\(\?:https\??\)\??):(?:\\\/|\/){2}/);
+  if (m) return { https: true, parts: hostPartsFromRest(s.slice(m[0].length)) };
+  // 顶层 | 右侧无协议前缀的分支（如 (home\.umetrip\.com)\/...）会同时匹配 https
+  if (!hadAnchor && /(?:\\\/|\/)/.test(s)) return { https: true, parts: hostPartsFromRest(s) };
+  return { https: true, parts: null };
 }
 // 把主机正则粗略展开成一个具体主机名，用来和通配主机比对
 function sampleFromRegex(hp) {
   let out = "", i = 0;
-  function alt(str) { // 取第一个顶层分支
-    let d = 0;
-    for (let k = 0; k < str.length; k++) {
-      if (str[k] === "\\") { k++; continue; }
-      if (str[k] === "(") d++; else if (str[k] === ")") d--; else if (str[k] === "|" && d === 0) return str.slice(0, k);
-    }
-    return str;
-  }
-  hp = alt(hp);
+  hp = splitTopLevel(hp)[0];
   while (i < hp.length) {
     const c = hp[i];
     let piece = "";
@@ -100,21 +186,25 @@ function sampleFromRegex(hp) {
       let inner = hp.slice(i + 1, j - 1).replace(/^\?:/, "");
       piece = sampleFromRegex(inner); i = j;
     } else if (c === "[") { const j = hp.indexOf("]", i + 1); piece = hp[i + 1] === "^" ? "a" : (hp[i + 1] === "\\" ? hp[i + 2] : hp[i + 1]); i = j + 1; }
-    else if (c === ".") { piece = "a"; i++; }
+    else if (c === ".") {
+      const next = hp[i + 1];
+      piece = (next === "*" || next === "+" || next === "?" || next === "{") ? "a" : ".";
+      i++;
+    }
     else { piece = c; i++; }
     const q = hp[i];
-    if (q === "?" || q === "*") { piece = ""; i++; } else if (q === "+") i++;
-    else if (q === "{") { i = hp.indexOf("}", i) + 1; }
+    if (q === "?" || q === "*") { piece = ""; i++; if (hp[i] === "?") i++; }
+    else if (q === "+") { i++; if (hp[i] === "?") i++; }
+    else if (q === "{") { i = hp.indexOf("}", i) + 1; if (hp[i] === "?") i++; }
     out += piece;
   }
-  return out;
+  return out.replace(/:\d+$/, "");
 }
 function wildToRegex(h) { return new RegExp("^" + h.replace(/^-/, "").replace(/:\d+$/, "").replace(/[.+^$()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$", "i"); }
-const CANARY = ["zz-canary.example.com", "1.2.3.4", "zz.com", "zz.cn", "x.y.zz.com.cn"];
+const CANARY = ["zz-canary.example.com", "1.2.3.4", "1.2.3.4:12345", "zz.com", "zz.cn", "x.y.zz.com.cn"];
 // Surge 用 ICU 正则，支持原子分组 (?>...)；JS 不支持，校验时换成普通分组
 function jsSafe(p) { return p.replace(/\(\?>/g, "(?:"); }
-function hostMatcher(re) {
-  const hp = hostPart(re);
+function hostMatcher(hp) {
   if (hp == null) return null;
   try { return new RegExp("^(?:" + jsSafe(hp) + ")(?::\\d+)?$", "i"); } catch { return null; }
 }
@@ -179,22 +269,29 @@ function checkHosts(entry) {
   }
   const matchers = [];
   for (const s of SECTIONS) for (const l of bySec[s]) {
-    const p = urlPattern(s, l);
-    if (!p) continue;
-    try { new RegExp(jsSafe(p)); } catch (e) { report.badRegex.push(`${app.name}｜${p}｜${e.message}`); }
-    matchers.push({ p, m: hostMatcher(p), hp: hostPart(p) });
+    if (s === "Script" && /\{\{\{[^}]+\}\}\}/.test(l)) {
+      const name = (l.match(/^([^=#][^=]*?)\s*=/) || [])[1]?.trim() || l;
+      const vars = [...l.matchAll(/\{\{\{([^}]+)\}\}\}/g)].map(m => m[1]);
+      report.templateArgs.push(`${app.name}｜${name}｜${vars.join(", ")}`);
+    }
+    for (const p of urlPatterns(s, l)) {
+      try { new RegExp(jsSafe(p)); } catch (e) { report.badRegex.push(`${app.name}｜${p}｜${e.message}`); }
+      const { https, parts } = extractHttpsHostParts(p);
+      if (!https || !parts) continue;
+      for (const hp of parts) matchers.push({ p, m: hostMatcher(hp), hp });
+    }
   }
   const used = new Set();
   for (const { p, m, hp } of matchers) {
     if (!m) continue; // 解析不了的模式不判断
     if (CANARY.some(c => m.test(c))) { report.broad.push(`${app.name}｜${p}`); continue; } // 宽泛模式（IP、任意域名），不据此增删主机
-    let hit = hosts.filter(h => !h.startsWith("-") && m.test(sampleHost(h)));
+    let hit = hosts.filter(h => !h.startsWith("-") && sampleHosts(h).some(sh => m.test(sh)));
     const sample = sampleFromRegex(hp);
     for (const h of hosts) if (/[*?]/.test(h) && !hit.includes(h) && wildToRegex(h).test(sample)) hit.push(h);
     if (!hit.length) {
-      const extra = globalHosts.filter(h => validHost(h) && !h.startsWith("-") && !DROP_HOSTS.has(h) && !(!/[*?]/.test(h) && isRejected(h)) && m.test(sampleHost(h)));
+      const extra = globalHosts.filter(h => validHost(h) && !h.startsWith("-") && !DROP_HOSTS.has(h) && !(!/[*?]/.test(h) && isRejected(h)) && sampleHosts(h).some(sh => m.test(sh)));
       if (extra.length) { for (const h of extra) if (!hosts.includes(h)) { hosts.push(h); report.addedHosts.push(`${app.name}：${h}（规则 ${p}）`); } hit = extra; }
-      else if (!isRejected(sampleFromRegex(hp))) report.deadRules.push(`${app.name}｜${p}`);
+      else if (!isRejected(sample)) report.deadRules.push(`${app.name}｜${p}`);
     }
     hit.forEach(h => used.add(h));
   }
@@ -323,6 +420,7 @@ md += sec("声明了但没有任何规则用到的 MITM 主机（已剔除，减
 md += sec("已被 REJECT 整个拦掉、无需解密的主机（已剔除）", report.rejectedHosts);
 md += sec("正则无法编译", report.badRegex);
 md += sec("宽泛模式（按 IP 或任意域名匹配，只在已解密的主机上生效，未据此增删主机）", report.broad);
+md += sec("未展开的脚本模板参数（上游遗留占位符）", report.templateArgs);
 md += `\n## 第三方脚本（${report.scripts.size}，已固定到具体提交）\n\n` +
   [...report.scripts].map(([u, r]) => `- ${[...r.apps].join("、")}：${u}${r.pinned !== u ? `\n  → ${r.pinned}` : "（未固定）"}`).join("\n") + "\n";
 fs.writeFileSync(path.join(ROOT, "report.md"), md);
