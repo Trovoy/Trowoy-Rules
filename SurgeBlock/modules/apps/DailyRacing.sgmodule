@@ -2,7 +2,7 @@
 #!desc=每日赛车：去开屏广告，激励视频不受影响。装上后冷启动两次才生效（App 先用上次缓存的广告位）。
 #!category=SurgeBlock
 #!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
-#!date=2026-12-12 23:23:37
+#!date=2026-12-18 17:47:31
 #!requirement=CORE_VERSION>=20
 
 [Body Rewrite]

@@ -2,7 +2,7 @@
 #!desc=拦截穿山甲、优量汇、快手联盟等广告 SDK，对没单独适配的小游戏、工具类 App 也有效。个别 App 的激励视频（看广告领奖励）会因此失效。
 #!category=SurgeBlock
 #!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
-#!date=2026-12-12 23:23:37
+#!date=2026-12-18 17:47:31
 #!requirement=CORE_VERSION>=20
 
 [Script]

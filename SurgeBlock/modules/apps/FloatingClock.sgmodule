@@ -2,7 +2,7 @@
 #!desc=Floating Clock（悬浮时钟）：去开屏广告。App 启动时同时向多家广告联盟竞价要广告，这里把这些联盟的接口都拦掉。
 #!category=SurgeBlock
 #!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
-#!date=2026-12-12 23:23:37
+#!date=2026-12-18 17:47:31
 #!requirement=CORE_VERSION>=20
 
 [Rule]

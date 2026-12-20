@@ -2,7 +2,7 @@
 #!desc=52 个常用国内 App 合集。只用其中几个的话，装 apps/ 里的单独模块更省 MITM。
 #!category=SurgeBlock
 #!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
-#!date=2026-12-12 23:23:37
+#!date=2026-12-18 17:47:31
 #!requirement=CORE_VERSION>=20
 
 [Rule]

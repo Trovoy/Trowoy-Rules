@@ -2,7 +2,7 @@
 #!desc=高德地图：开屏、弹窗、信息流广告；「我的」页去掉入口区、活动卡、达人任务、猜你喜欢、好友动态；首页常去地点下面的打车、天气、顺路车主、榜单、信息流卡片。「我的」页的数据平时走阿里私有长连接，装上模块后要重装一次高德才会改走 HTTPS，改写才生效。
 #!category=SurgeBlock
 #!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
-#!date=2026-12-12 23:23:37
+#!date=2026-12-18 17:47:31
 #!requirement=CORE_VERSION>=20
 
 [Rule]

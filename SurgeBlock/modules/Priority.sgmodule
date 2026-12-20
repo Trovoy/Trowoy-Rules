@@ -2,7 +2,7 @@
 #!desc=常用 App 合集：虎牙直播、微博、淘宝、京东、美团、淘宝闪购（饿了么）、高德地图、每日赛车、闲鱼、QQ音乐、Floating Clock
 #!category=SurgeBlock
 #!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
-#!date=2026-12-12 23:23:37
+#!date=2026-12-18 17:47:31
 #!requirement=CORE_VERSION>=20
 
 [Rule]

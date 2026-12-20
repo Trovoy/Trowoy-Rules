@@ -2,7 +2,7 @@
 #!desc=淘宝闪购（饿了么）：开屏、弹窗、信息流广告。开屏靠拦阿里长连接逼 App 走 HTTPS 再清空素材列表，必须开着 MITM，否则闪购首页会打不开。已缓存的开屏图要等 App 下次拉素材后才清掉，或重装 App。
 #!category=SurgeBlock
 #!author=SurgeBlock（规则整理自 fmz200/wool_scripts 等）
-#!date=2026-12-12 23:23:37
+#!date=2026-12-18 17:47:31
 #!requirement=CORE_VERSION>=20
 
 [Rule]

@@ -1,7 +1,7 @@
 # 生成报告
 
 上游：https://raw.githubusercontent.com/fmz200/wool_scripts/main/Surge/module/blockAds.module
-上游更新时间：2026-12-12 23:23:37
+上游更新时间：2026-12-18 17:47:31
 
 | 文件 | 规则行 | MITM 主机 |
 |---|---|---|
