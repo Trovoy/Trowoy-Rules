@@ -1,5 +1,7 @@
 # Trowoy Rules
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 简体中文 | [English](README.en.md)
 
 Trowoy 的个人 Surge 规则补充。分流规则同时由 Trowoy Worker 转换给 FlClash 使用。仓库只放公开的分流规则，不放订阅、节点、证书或令牌。
@@ -88,4 +90,4 @@ RULE-SET,https://raw.githubusercontent.com/hoobnn/fly-rule/release/metacubex/geo
 
 ## 许可
 
-根目录的分流规则是个人整理的公开规则。`SurgeBlock/` 按 GPL-3.0 发布，见 [SurgeBlock/LICENSE](SurgeBlock/LICENSE)。
+根目录的分流规则与文档按 [MITNC-1.0（MIT + NO CLAUDE License）](LICENSE) 发布。`SurgeBlock/` 改编自 GPL-3.0 上游规则，仍按 GPL-3.0 发布，见 [SurgeBlock/LICENSE](SurgeBlock/LICENSE)。

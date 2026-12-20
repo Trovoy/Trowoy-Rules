@@ -1,5 +1,7 @@
 # Trowoy Rules
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 [简体中文](README.md) | English
 
 Personal rule supplements for Surge. The routing lists are also converted for FlClash by the Trowoy Worker. This repository holds public routing rules only: no subscriptions, proxies, certificates or tokens.
@@ -88,4 +90,4 @@ Shared services and broad keywords went into `Claude-Shared-Optional.list`, whic
 
 ## License
 
-The root routing lists are personally maintained public rules. `SurgeBlock/` is released under GPL-3.0; see [SurgeBlock/LICENSE](SurgeBlock/LICENSE).
+The root routing lists and documentation are licensed under [MITNC-1.0 (MIT + NO CLAUDE License)](LICENSE). `SurgeBlock/` is adapted from GPL-3.0 upstream rules and remains under GPL-3.0; see [SurgeBlock/LICENSE](SurgeBlock/LICENSE).
