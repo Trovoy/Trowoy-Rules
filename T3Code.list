@@ -1,0 +1,6 @@
+# Trowoy: T3 Code and T3 Chat routing
+# Service domains and exact auxiliary telemetry endpoints.
+DOMAIN-SUFFIX,t3.codes
+DOMAIN-SUFFIX,t3.chat
+DOMAIN,us-east-1.aws.edge.axiom.co
+DOMAIN,clerk-telemetry.com

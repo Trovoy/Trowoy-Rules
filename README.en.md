@@ -15,6 +15,7 @@ Trowoy-Rules/
 ├── Gateway.list                  # Legacy name of Apple-Siri.list, kept for compatibility
 ├── AI-CN.list                    # Chinese AI services → DIRECT
 ├── AI-Global.list                # Overseas AI endpoints missing from community sets → AI
+├── T3Code.list                   # T3 Code / T3 Chat routing → AI
 ├── Claude-Shared-Optional.list   # Optional shared services used by Claude, not loaded by default
 ├── docs/
 │   └── Claude-review-2026-11-20.md
@@ -29,6 +30,7 @@ Trowoy-Rules/
 | `Apple-Siri.list` | Gateway | 16 user-selected Apple/Siri/iCloud/ChatGPT/OpenAI rules. Load right after Claude, before general AI, Apple and DIRECT rules |
 | `AI-CN.list` | DIRECT | Chinese AI providers, including their international domains. Load before all overseas AI sets |
 | `AI-Global.list` | AI | Narrowly scoped overseas AI endpoints missing from the reviewed community sets |
+| `T3Code.list` | AI (or your choice) | T3 Code / T3 Chat service domains (`t3.codes`, `t3.chat`) and exact telemetry hosts (`us-east-1.aws.edge.axiom.co`, `clerk-telemetry.com`; the two exact hosts may also receive telemetry from other apps) |
 | `Claude-Shared-Optional.list` | Your choice | Shared telemetry, support and identity-check services that also affect other apps. Not loaded by Trowoy; read the [review](docs/Claude-review-2026-11-20.md) before opting in |
 | `Gateway.list` | Gateway | Legacy name; same rules as `Apple-Siri.list`. Use `Apple-Siri.list` instead |
 
@@ -42,6 +44,7 @@ RULE-SET,https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/Apple-Siri.l
 RULE-SET,https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/AI-CN.list,DIRECT,extended-matching,update-interval=86400
 RULE-SET,https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-ai-cn.list,DIRECT,extended-matching,update-interval=86400
 RULE-SET,https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/AI-Global.list,AI,extended-matching,update-interval=86400
+RULE-SET,https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/T3Code.list,AI,extended-matching,update-interval=86400
 RULE-SET,https://ruleset.skk.moe/List/non_ip/ai.conf,AI,extended-matching,update-interval=86400
 RULE-SET,https://raw.githubusercontent.com/hoobnn/fly-rule/release/metacubex/geosite/surge/category-ai-!cn.conf,AI,extended-matching,update-interval=86400
 ```

@@ -15,6 +15,7 @@ Trowoy-Rules/
 ├── Gateway.list                  # Apple-Siri.list 的旧文件名，保留兼容
 ├── AI-CN.list                    # 国内 AI 服务 → DIRECT
 ├── AI-Global.list                # 社区规则漏掉的海外 AI 端点 → AI
+├── T3Code.list                   # T3 Code / T3 Chat 分流 → AI
 ├── Claude-Shared-Optional.list   # 可选：Claude 用到的共享服务，默认不加载
 ├── docs/
 │   └── Claude-review-2026-11-20.md
@@ -29,6 +30,7 @@ Trowoy-Rules/
 | `Apple-Siri.list` | Gateway | 用户指定的 16 条 Apple/Siri/iCloud/ChatGPT/OpenAI 规则。紧跟 Claude，放在一般 AI、Apple、DIRECT 规则之前 |
 | `AI-CN.list` | DIRECT | 国内 AI 服务，包括它们的国际域名。放在所有海外 AI 规则之前 |
 | `AI-Global.list` | AI | 社区规则里没有的海外 AI 端点，范围尽量窄 |
+| `T3Code.list` | AI（或自选） | T3 Code / T3 Chat 服务域名（`t3.codes`、`t3.chat`）及精确遥测端点（`us-east-1.aws.edge.axiom.co`、`clerk-telemetry.com`；后两个精确主机可能也会收到其他 App 的遥测） |
 | `Claude-Shared-Optional.list` | 自选 | 遥测、客服、身份验证等共享服务，会影响其他 App。Trowoy 默认不加载，启用前先看[审查记录](docs/Claude-review-2026-11-20.md) |
 | `Gateway.list` | Gateway | 旧文件名，内容和 `Apple-Siri.list` 相同。请改用 `Apple-Siri.list` |
 
@@ -42,6 +44,7 @@ RULE-SET,https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/Apple-Siri.l
 RULE-SET,https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/AI-CN.list,DIRECT,extended-matching,update-interval=86400
 RULE-SET,https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-ai-cn.list,DIRECT,extended-matching,update-interval=86400
 RULE-SET,https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/AI-Global.list,AI,extended-matching,update-interval=86400
+RULE-SET,https://raw.githubusercontent.com/Trovoy/Trowoy-Rules/main/T3Code.list,AI,extended-matching,update-interval=86400
 RULE-SET,https://ruleset.skk.moe/List/non_ip/ai.conf,AI,extended-matching,update-interval=86400
 RULE-SET,https://raw.githubusercontent.com/hoobnn/fly-rule/release/metacubex/geosite/surge/category-ai-!cn.conf,AI,extended-matching,update-interval=86400
 ```
